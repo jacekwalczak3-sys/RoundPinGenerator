@@ -1,2 +1,62 @@
-# RoundPinGenerator
-Round snap-fit connector generator for Autodesk Fusion 360
+# Round Pin Generator for Autodesk Fusion 360
+
+**Version 1.0.0 · MIT License**
+
+Generate integrated cylindrical pins and matching sockets in two existing solid bodies for 3D printing. The snap-fit mode creates a split flexible pin with a tapered head and an internal socket shoulder. No separate pin needs to be printed.
+
+**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip)**
+
+## English
+
+### Features
+- Smooth alignment/press-fit pins or round snap-fit pins.
+- Matching blind sockets with an internal retaining shoulder in snap-fit mode.
+- Adjustable diameter, protruding length, radial and axial clearances, split width and depth, and snap head geometry.
+- Select 1–50 joint origins and generate all connectors in one operation.
+- Automatic orientation detection and basic geometry validation.
+- Polish command dialog.
+
+### Installation on Windows
+1. Download and extract the ZIP.
+2. Press Win+R and enter `%appdata%\Autodesk\Autodesk Fusion 360\API\AddIns`.
+3. Copy the extracted **RoundPinGenerator** folder into AddIns. The Python and manifest files must be directly inside that folder.
+4. In Fusion, press Shift+S (Scripts and Add-Ins). Find RoundPinGenerator and enable Run. Optionally enable Run on Startup.
+5. Find the command in **Solid → Create → Round Pin Generator**.
+
+### Usage
+Use a Hybrid design with two separate solid bodies that share a flat mating surface. Create a Joint Origin at each connector location, with its Z axis perpendicular to the mating surface. The two bodies and joint origins must belong to the same local component.
+
+Open Round Pin Generator, choose a connector type, set dimensions, select the body that receives the pins and the body that receives the sockets, then select the joint origins. Click OK. Hide each body in turn or use a section analysis to inspect the result.
+
+| Default snap-fit setting | mm |
+|---|---:|
+| Pin shank diameter | 6 |
+| Protruding length | 10 |
+| Radial clearance (per side) | 0.15 |
+| Socket bottom clearance | 0.6 |
+| Radial snap head protrusion | 0.5 |
+| Taper length | 2.5 |
+| Split depth | 7 |
+| Split width | 1.2 |
+| Axial clearance | 0.2 |
+
+The socket entrance diameter is 6.30 mm with these defaults. The wider internal chamber is 7.30 mm. Adjust clearances to your printer, material and orientation. Test a single pin first.
+
+### Status and limitations
+Version 1.0 is an initial experimental release. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
+
+## Polski
+
+Wtyczka automatycznie wykonuje okrągłe kołki w pierwszej bryle i dopasowane gniazda w drugiej. Dostępny jest kołek gładki oraz sprężysty zatrzask na klik. Ustawienia są po polsku.
+
+**Instalacja:** pobierz gotowy ZIP, rozpakuj folder RoundPinGenerator i skopiuj go do `%appdata%\Autodesk\Autodesk Fusion 360\API\AddIns`. W Fusion naciśnij Shift+S, włącz dodatek, a następnie otwórz **Bryła → Utwórz → Round Pin Generator**.
+
+**Użycie:** przygotuj dwie stykające się bryły w projekcie hybrydowym. Na powierzchni styku utwórz początki połączenia (Joint Origins), wybierz obie bryły i wszystkie punkty. Po zatwierdzeniu kołki będą integralną częścią pierwszej bryły, a druga będzie miała otwory.
+
+Szczegóły: [Instrukcja po polsku](RoundPinGenerator/Instrukcja_PL.txt).
+
+Pierwsza wersja eksperymentalna: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
+
+## License
+
+[MIT](LICENSE). Independent add-in; not affiliated with Autodesk.
