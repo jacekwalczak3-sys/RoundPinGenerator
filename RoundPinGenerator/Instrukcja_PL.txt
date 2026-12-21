@@ -1,4 +1,4 @@
-ROUND PIN GENERATOR 1.1 — AUTODESK FUSION
+ROUND PIN GENERATOR 1.2 — AUTODESK FUSION
 =======================================
 
 Cel: dokładnie dwie części do wydruku. W części A kołki są częścią
@@ -17,6 +17,44 @@ INSTALACJA (Windows)
 5. Otwórz Fusion, naciśnij Shift+S, znajdź RoundPinGenerator i
    włącz przełącznik Uruchom. Opcjonalnie Uruchom przy starcie.
 6. W menu Bryła → Utwórz pojawi się Round Pin Generator.
+
+NOWOŚĆ W WERSJI 1.2 — WZMOCNIENIE DO DRUKU
+=========================================
+Domyślnie zaznaczone Wzmocnienie do druku 3MF:
+- wypełnienie kołków 100% (regulacja 20–100%),
+- wzmocnienie podstawy na 3 mm w głąb bryły (regulacja 0–50 mm).
+Obszar obejmuje cały kołek z główką i dopasowuje się do średnicy.
+Wzmocnienia to dane zapisane w bryle, a nie dodatkowe bryły CAD.
+Generuj kołki w wersji 1.2 przed eksportem. Stare kołki trzeba
+cofnąć i wygenerować ponownie, żeby zapisać ich wzmocnienia.
+
+EKSPORT DO BAMBU STUDIO
+1. W menu Bryła → Utwórz wybierz Round Pin — eksport Bambu 3MF.
+2. Wskaż bryłę z kołkami i ewentualnie drugą bryłę z otworami.
+3. Kliknij OK, zapisz plik .3mf.
+4. Otwórz plik w Bambu Studio. Wybierz drukarkę, filament i profil.
+5. W zakładce Obiekty rozwiń bryłę z kołkami. Sprawdź, czy
+   Kołek 1 — 100% itd. są modyfikatorami, a nie częściami.
+6. Sprawdź gęstość wypełnienia modyfikatora; nie włączaj
+   ignorowania ustawień wypełnienia modyfikatorów (jeśli dostępne).
+7. Ustaw orientację do druku, rozmieść części (np. Auto Arrange),
+   następnie potnij i obejrzyj podgląd wypełnienia warstw.
+   Reszta modelu używa ustawień Twojego profilu.
+Eksport jest celowo modelowy: nie zawiera profilu drukarki,
+filamentu ani G-code. Nie używaj tego 3MF w zwykłych przeglądarkach
+lub slicerach bez obsługi modyfikatorów Bambu, bo mogą potraktować
+modyfikatory jak dodatkową geometrię. Zwykły STL, przez standardowy
+eksport Fusion, nie ma modyfikatorów ani ustawień wypełnienia.
+
+Eksportuj przed przesunięciem lub edycją samej bryły. Współrzędne
+wzmocnień nie są asocjatywne; kontrola wymiarów i objętości wykrywa
+typowe zmiany, ale nie każdą możliwą edycję. Przesuwaj całe części
+dopiero w Bambu Studio. Eksport układa części obok siebie, nie
+optymalizuje ułożenia na stole. Jeżeli wypełnienie nie pojawi
+się lub modyfikatory staną się normalnymi częściami, nie drukuj
+przed poprawieniem importu. Wersja eksperymentalna: testy ZIP/XML
+i niezależny odczyt lib3mf zaliczone, import i slicing w Bambu
+Studio oraz rzeczywisty dialog Fusion wymagają próby.
 
 NOWOŚĆ W WERSJI 1.1 — AUTO PROPORCJE
 ===================================
@@ -70,7 +108,7 @@ połączenia bez oceny wytrzymałości w elementach odpowiedzialnych
 za bezpieczeństwo.
 
 OGRANICZENIA
-- Wersja 1.1: lokalne dwie bryły z tego samego komponentu, bez
+- Wersja 1.2: lokalne dwie bryły z tego samego komponentu, bez
   zewnętrznych wystąpień, punkty typu Joint Origin.
 - Brak podglądu na żywo; walidacja odbywa się po kliknięciu OK.
 - Wstawiane są narzędzia BRep oraz funkcje połączenia i wycięcia

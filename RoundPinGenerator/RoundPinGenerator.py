@@ -1,14 +1,24 @@
-# Round Pin Generator 1.1 — original Autodesk Fusion add-in.
+# Round Pin Generator 1.2 — original Autodesk Fusion add-in.
 # Fusion API uses centimetres internally. All displayed dimensions are mm.
 import adsk.core as c
 import adsk.fusion as f
 import math
 import traceback
+import json
+import os
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location("round_pin_bambu3mf", os.path.join(os.path.dirname(__file__), "bambu3mf.py"))
+bambu = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bambu)
 
 APP = c.Application.get()
 UI = APP.userInterface
 CMD = 'JawaRoundPinGenerator001'
 PANEL = 'SolidCreatePanel'
+EXPORT_CMD = 'JawaRoundPinBambuExport012'
+ATTR_GROUP = 'RoundPinGenerator'
+ATTR_NAME = 'reinforcement_v1'
 handlers = []
 sessions = {}
 TEMP = None
@@ -171,6 +181,48 @@ def combine(comp,target,tools,operation,name):
         result.name=name
     return result
 
+def reinforcement_settings(i):
+    enabled=i.itemById('reinforce').value
+    if not enabled:
+        return None
+    depth=i.itemById('base_depth')
+    require(depth.isValidExpression and math.isfinite(depth.value) and 0<=depth.value<=5,
+            'Głębokość wzmocnienia musi wynosić 0–50 mm.')
+    density=i.itemById('density').value
+    require(20<=density<=100,'Wypełnienie musi wynosić 20–100%.')
+    return depth.value,density
+
+def xyz(v):
+    return [v.x,v.y,v.z]
+
+def signature(body):
+    box=body.boundingBox
+    return xyz(box.minPoint)+xyz(box.maxPoint)+[body.volume]+xyz(body.physicalProperties.centerOfMass)
+
+def reinforcement_records(body):
+    attr=body.attributes.itemByName(ATTR_GROUP,ATTR_NAME)
+    if not attr:
+        return []
+    data=json.loads(attr.value)
+    now=signature(body)
+    require(len(now)==len(data['signature']) and all(abs(x-y)<=max(1e-6,abs(y)*1e-8) for x,y in zip(now,data['signature'])),
+            'Bryła z kołkami zmieniła się lub została przesunięta. Cofnij zmianę albo wygeneruj kołki od nowa przed eksportem 3MF.')
+    return data['pins']
+
+def store_reinforcement(body,records):
+    if records:
+        attr=body.attributes.add(ATTR_GROUP,ATTR_NAME,json.dumps({'signature':signature(body),'pins':records},separators=(',',':')))
+        require(attr is not None,'Nie udało się zapisać ustawień wzmocnienia.')
+
+def reinforcement_record(p,x,y,z,s,reinforcement):
+    base,density=reinforcement
+    snap,r,L,gap,bottom,rise,nose,depth,slot,axial=s
+    # Slight radial/axial margin includes the whole pin, including the snap head.
+    # This is virtual modifier geometry, never joined to printable geometry.
+    return dict(p=xyz(p),x=xyz(x),y=xyz(y),z=xyz(z),
+                radius=r+(rise if snap else 0)+.025,
+                start=-base,end=L+.025,density=density)
+
 def generate(inputs):
     global TEMP
     des=f.Design.cast(APP.activeProduct)
@@ -181,9 +233,12 @@ def generate(inputs):
     require(a!=b,'Wybierz dwie różne bryły.')
     comp=a.parentComponent
     require(comp==b.parentComponent and not a.assemblyContext and not b.assemblyContext,
-        'Wersja 1.1 obsługuje dwie lokalne bryły w tym samym komponencie (najlepiej Bryły w głównym projekcie).')
+        'Wersja 1.2 obsługuje dwie lokalne bryły w tym samym komponencie (najlepiej Bryły w głównym projekcie).')
     require(a.isSolid and b.isSolid,'Wybierz dwie bryły pełne.')
     s=settings(inputs)
+    reinforcement=reinforcement_settings(inputs)
+    records=reinforcement_records(a)
+    require(not reinforcement_records(b), "Bryła z gniazdami zawiera zapisane wzmocnienia. Wybierz bryłę bez wcześniejszych kołków.")
     origins=inputs.itemById('origins')
     pins=[]; sockets=[]
     # Preflight without modifying the live document.
@@ -193,6 +248,8 @@ def generate(inputs):
                 'Początki połączeń muszą leżeć w tym samym komponencie co bryły.')
         p,x,y,z=orient(j,a,b)
         pin,socket=make_pair(p,x,y,z,s)
+        if reinforcement:
+            records.append(reinforcement_record(p,x,y,z,s,reinforcement))
         require(overlap(pin,a)>0.00001,'Kołek %d nie wnika w bryłę bazową.'%(n+1))
         require(overlap(socket,b)>socket.volume*0.975,
                 'Gniazdo %d nie mieści się w bryle. Zmniejsz średnicę/długość albo przesuń punkt od krawędzi.'%(n+1))
@@ -226,8 +283,11 @@ def generate(inputs):
     N=len(pins)
     for k,t in enumerate(stored):
         t.name=('Kołek ' if k<N else 'Gniazdo ')+str(k%N+1)
-    combine(comp,a,stored[:N],f.FeatureOperations.JoinFeatureOperation,'Round Pin — kołki zintegrowane')
+    joined=combine(comp,a,stored[:N],f.FeatureOperations.JoinFeatureOperation,'Round Pin — kołki zintegrowane')
     combine(comp,b,stored[N:],f.FeatureOperations.CutFeatureOperation,'Round Pin — gniazda')
+    if records:
+        require(joined.bodies.count==1,"Nie można odnaleźć wynikowej bryły kołków.")
+        store_reinforcement(joined.bodies.item(0),records)
     APP.activeViewport.refresh()
 
 class Execute(c.CommandEventHandler):
@@ -244,6 +304,7 @@ class Validate(c.ValidateInputsEventHandler):
         try:
             i=args.inputs
             settings(i)
+            reinforcement_settings(i)
             args.areInputsValid=(i.itemById('male').selectionCount==1 and i.itemById('female').selectionCount==1 and i.itemById('origins').selectionCount>=1)
         except Exception:
             args.areInputsValid=False
@@ -264,7 +325,11 @@ class Changed(c.InputChangedEventHandler):
                 sync_auto(i)
             for name in ('rise','nose','depth','slot','axial'):
                 i.itemById(name).isVisible=snap
+            enabled=i.itemById("reinforce").value
+            for field in ("base_depth","density"):
+                i.itemById(field).isEnabled=enabled
             settings(i)
+            reinforcement_settings(i)
             i.itemById('status').text=(
                 'Automatycznie: geometria zależy od średnicy. Luzy i zapas dna ustawiasz samodzielnie.'
                 if i.itemById('auto').value else
@@ -305,6 +370,10 @@ class Created(c.CommandCreatedEventHandler):
             val('depth','Długość rozcięcia',7)
             val('slot','Szerokość rozcięcia',1.2)
             val('axial','Luz osiowy pod zaczepem',0.2)
+            check=i.addBoolValueInput('reinforce','Wzmocnienie do druku 3MF',True,'',True)
+            check.tooltip='Zapisuje wirtualne modyfikatory kołków. Użyj eksportu Round Pin – Bambu 3MF.'
+            i.addIntegerSpinnerCommandInput('density','Wypełnienie kołków (%)',20,100,5,100)
+            val('base_depth','Wzmocnienie nasady (mm)',3)
             def selection(id,title,prompt,filter,minn,maxn):
                 inp=i.addSelectionInput(id,title,prompt)
                 inp.addSelectionFilter(filter)
@@ -322,6 +391,71 @@ class Created(c.CommandCreatedEventHandler):
         except Exception:
             UI.messageBox(traceback.format_exc(),'Round Pin — błąd okna')
 
+def body_mesh(body):
+    calc=body.meshManager.createMeshCalculator()
+    calc.setQuality(f.TriangleMeshQualityOptions.VeryHighQualityTriangleMesh)
+    # Absolute tolerance <= 0.02 mm regardless of whole-part size.
+    calc.surfaceTolerance=min(calc.surfaceTolerance,.002)
+    mesh=calc.calculate()
+    require(mesh is not None,'Nie udało się utworzyć siatki bryły.')
+    vertices=[tuple(10*v for v in xyz(p)) for p in mesh.nodeCoordinates]
+    inds=list(mesh.nodeIndices)
+    require(len(inds)%3==0,'Nieprawidłowa siatka trójkątów.')
+    return vertices,[tuple(inds[k:k+3]) for k in range(0,len(inds),3)]
+
+def prepare_export(body):
+    require(body.isSolid and not body.assemblyContext,
+            'Eksportuj lokalne bryły pełne (bez wystąpień zespołu).')
+    records=reinforcement_records(body)
+    v,t=body_mesh(body)
+    name=body.name
+    parts=[(name,v,t,None)]
+    for k,rec in enumerate(records,1):
+        v,t=bambu.cylinder_mesh([q*10 for q in rec['p']],rec['x'],rec['y'],rec['z'],
+                                rec['radius']*10,rec['start']*10,rec['end']*10)
+        parts.append(('Kołek %d — %d%%'%(k,rec['density']),v,t,rec['density']))
+    return name,parts
+
+class ExportExecute(c.CommandEventHandler):
+    def notify(self,args):
+        try:
+            sel=args.command.commandInputs.itemById('bodies')
+            bodies=[sel.selection(k).entity for k in range(sel.selectionCount)]
+            objects=[prepare_export(b) for b in bodies]
+            n=sum(len(parts)-1 for _,parts in objects)
+            require(n>0,'Brak zapisanych wzmocnień. Wygeneruj kołki w wersji 1.2 z zaznaczoną opcją wzmocnienia.')
+            dialog=UI.createFileDialog()
+            dialog.title='Zapisz model z modyfikatorami Bambu Studio'
+            dialog.filter='Bambu 3MF (*.3mf)'
+            dialog.initialFilename='RoundPin.3mf'
+            if dialog.showSave()!=c.DialogResults.DialogOK:
+                return
+            path=dialog.filename
+            if not path.lower().endswith('.3mf'):
+                path+='.3mf'
+            bambu.write_3mf(path,objects)
+            UI.messageBox('Zapisano %d brył i %d modyfikatorów.\nOtwórz 3MF w Bambu Studio, wybierz drukarkę i filament. W zakładce Obiekty sprawdź wypełnienie modyfikatorów. Ustaw orientację i rozmieść części przed cięciem.\nNie drukuj pliku, jeśli modyfikatory są widoczne jako zwykłe bryły.'%(len(objects),n),'Round Pin — Bambu 3MF')
+        except Exception as e:
+            args.executeFailed=True
+            args.executeFailedMessage=str(e)
+            UI.messageBox(str(e)+'\n'+traceback.format_exc(limit=3),'Round Pin — eksport')
+
+class ExportCreated(c.CommandCreatedEventHandler):
+    def notify(self,args):
+        try:
+            command=args.command
+            i=command.commandInputs
+            sel=i.addSelectionInput('bodies','Bryły do druku','Wybierz bryłę z kołkami, opcjonalnie także bryłę z gniazdami.')
+            sel.addSelectionFilter('SolidBodies')
+            sel.setSelectionLimits(1,20)
+            i.addTextBoxCommandInput('info','Eksport','Zapisuje modyfikatory wraz z bryłą, bez dodatkowych części do druku. Ustawienia drukarki i filamentu wybierz w Bambu Studio. Eksportuj przed przesunięciem lub edycją brył.',5,True)
+            key=id(command)
+            e=ExportExecute(); d=Destroy(key)
+            sessions[key]=[e,d]
+            command.execute.add(e); command.destroy.add(d)
+        except Exception:
+            UI.messageBox(traceback.format_exc(),'Round Pin — eksport')
+
 def run(context):
     try:
         cmddef=UI.commandDefinitions.itemById(CMD)
@@ -332,16 +466,23 @@ def run(context):
         require(panel is not None,'Nie znaleziono panelu Bryła → Utwórz.')
         if not panel.controls.itemById(CMD):
             panel.controls.addCommand(cmddef)
+        export=UI.commandDefinitions.itemById(EXPORT_CMD)
+        if not export:
+            export=UI.commandDefinitions.addButtonDefinition(EXPORT_CMD,'Round Pin — eksport Bambu 3MF','Zapisz bryły i wzmocnienia kołków do Bambu Studio.')
+        eh=ExportCreated(); handlers.append(eh); export.commandCreated.add(eh)
+        if not panel.controls.itemById(EXPORT_CMD):
+            panel.controls.addCommand(export)
     except Exception:
         UI.messageBox(traceback.format_exc(),'Round Pin — błąd uruchomienia')
 
 def stop(context):
     try:
         panel=UI.allToolbarPanels.itemById(PANEL)
-        control=panel.controls.itemById(CMD) if panel else None
-        if control: control.deleteMe()
-        cmddef=UI.commandDefinitions.itemById(CMD)
-        if cmddef: cmddef.deleteMe()
+        for ident in (CMD,EXPORT_CMD):
+            control=panel.controls.itemById(ident) if panel else None
+            if control: control.deleteMe()
+            cmddef=UI.commandDefinitions.itemById(ident)
+            if cmddef: cmddef.deleteMe()
         handlers.clear(); sessions.clear()
     except Exception:
         UI.messageBox(traceback.format_exc(),'Round Pin — błąd zatrzymania')
