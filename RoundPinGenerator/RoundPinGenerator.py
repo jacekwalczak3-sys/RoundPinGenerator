@@ -1,4 +1,4 @@
-# Round Pin Generator 1.0 — original Autodesk Fusion add-in.
+# Round Pin Generator 1.1 — original Autodesk Fusion add-in.
 # Fusion API uses centimetres internally. All displayed dimensions are mm.
 import adsk.core as c
 import adsk.fusion as f
@@ -48,18 +48,58 @@ def overlap(a,b):
         return 0.0
     return q.volume if q.isSolid else 0.0
 
+# Suggested geometry (database units: cm). Keep all manufacturing clearances
+# independent of pin diameter. The 6 mm defaults match version 1.0 exactly.
+AUTO_FIELDS = ('length', 'rise', 'nose', 'depth', 'slot')
+
+def suggested_geometry(diam, gap):
+    require(math.isfinite(diam) and diam >= 0.20,
+            'Minimalna średnica kołka: 2 mm.')
+    require(math.isfinite(gap), 'Nieprawidłowy luz promieniowy.')
+    # Round to 0.01 mm, including minimum manufacturable features for small pins.
+    rnd = lambda v: round(v, 3)
+    rise = rnd(max(0.030, diam / 12))
+    nose = rnd(max(0.080, diam * 2.5 / 6))
+    depth = rnd(max(nose + 0.130, diam * 7 / 6))
+    slot = rnd(max(0.080, diam * 1.2 / 6, 2 * (rise - gap) + 0.012))
+    length = rnd(max(0.400, diam * 10 / 6, depth + slot/2 + 0.110))
+    return dict(length=length, rise=rise, nose=nose, depth=depth, slot=slot)
+
+def sync_auto(i):
+    auto = i.itemById('auto').value
+    for name in AUTO_FIELDS:
+        i.itemById(name).isEnabled = not auto
+    if not auto:
+        return
+    diam = i.itemById('diam')
+    gap = i.itemById('gap')
+    if not diam.isValidExpression or not gap.isValidExpression:
+        return
+    values = suggested_geometry(diam.value, gap.value)
+    for name, value in values.items():
+        field = i.itemById(name)
+        if not field.isValidExpression or abs(field.value - value) > 1e-8:
+            field.value = value
+
 def settings(i):
     # All lengths in cm. Gap is RADIAL, not diametral.
-    v=lambda name: i.itemById(name).value
+    def v(name):
+        field=i.itemById(name)
+        require(field.isValidExpression and math.isfinite(field.value),
+                'Nieprawidłowa wartość: '+field.name)
+        return field.value
     snap=i.itemById('mode').selectedItem.index == 1
-    r=v('diam')/2
-    L=v('length')
+    d=v('diam')
+    r=d/2
     gap=v('gap')
     bottom=v('bottom')
-    rise=v('rise')
-    nose=v('nose')
-    depth=v('depth')
-    slot=v('slot')
+    proposed=suggested_geometry(d,gap) if i.itemById('auto').value else None
+    geom=lambda name: proposed[name] if proposed is not None else v(name)
+    L=geom('length')
+    rise=geom('rise')
+    nose=geom('nose')
+    depth=geom('depth')
+    slot=geom('slot')
     axial=v('axial')
     require(r>=0.10 and L>=0.20,'Minimalna średnica i długość: 2 mm.')
     require(r+gap>=0.06 and bottom>=0.015,'Nieprawidłowy luz lub zapas dna (min. 0,15 mm).')
@@ -141,7 +181,7 @@ def generate(inputs):
     require(a!=b,'Wybierz dwie różne bryły.')
     comp=a.parentComponent
     require(comp==b.parentComponent and not a.assemblyContext and not b.assemblyContext,
-        'Wersja 1.0 obsługuje dwie lokalne bryły w tym samym komponencie (najlepiej Bryły w głównym projekcie).')
+        'Wersja 1.1 obsługuje dwie lokalne bryły w tym samym komponencie (najlepiej Bryły w głównym projekcie).')
     require(a.isSolid and b.isSolid,'Wybierz dwie bryły pełne.')
     s=settings(inputs)
     origins=inputs.itemById('origins')
@@ -209,19 +249,32 @@ class Validate(c.ValidateInputsEventHandler):
             args.areInputsValid=False
 
 class Changed(c.InputChangedEventHandler):
+    def __init__(self):
+        super().__init__()
+        self.updating=False
+
     def notify(self,args):
+        if self.updating:
+            return
+        self.updating=True
         try:
             i=args.inputs
             snap=i.itemById('mode').selectedItem.index==1
+            if args.input.id in ('diam','gap','auto','mode'):
+                sync_auto(i)
             for name in ('rise','nose','depth','slot','axial'):
                 i.itemById(name).isVisible=snap
-            try:
-                settings(i)
-                i.itemById('status').text='Wybierz bryłę kołków, bryłę gniazd i początki połączeń.'
-            except ValueError as exc:
-                i.itemById('status').text=str(exc)
-        except Exception:
-            pass
+            settings(i)
+            i.itemById('status').text=(
+                'Automatycznie: geometria zależy od średnicy. Luzy i zapas dna ustawiasz samodzielnie.'
+                if i.itemById('auto').value else
+                'Ręcznie: możesz zmienić wszystkie wymiary.')
+        except ValueError as exc:
+            i.itemById('status').text=str(exc)
+        except Exception as exc:
+            i.itemById('status').text='Błąd aktualizacji: '+str(exc)
+        finally:
+            self.updating=False
 
 class Destroy(c.CommandEventHandler):
     def __init__(self,key):
@@ -240,6 +293,9 @@ class Created(c.CommandCreatedEventHandler):
             mode.listItems.add('Zatrzask okrągły — na klik',True)
             def val(id,label,default):
                 return i.addValueInput(id,label,'mm',c.ValueInput.createByString(str(default)+' mm'))
+            auto=i.addBoolValueInput('auto','Auto proporcje',True,'',True)
+            auto.tooltip='Automatycznie przelicz geometrię po zmianie średnicy.'
+            auto.tooltipDescription='Odznacz, aby zmieniać wszystkie wymiary ręcznie. Luzy i zapas dna zawsze pozostają edytowalne.'
             val('diam','Średnica trzonu',6)
             val('length','Długość wystająca',10)
             val('gap','Luz promieniowy (na stronę)',0.15)
@@ -257,7 +313,8 @@ class Created(c.CommandCreatedEventHandler):
             selection('male','Bryła z kołkami','Wybierz bryłę, do której kołki zostaną dodane.','SolidBodies',1,1)
             selection('female','Bryła z gniazdami','Wybierz drugą bryłę, w której będą otwory.','SolidBodies',1,1)
             selection('origins','Początki połączeń (1–50)','Wskaż wszystkie początki połączeń na styku brył.','JointOrigins',1,50)
-            i.addTextBoxCommandInput('status','Wskazówka','Wybierz dwie stykające się bryły i początki połączeń. Dla zaczepu testuj najpierw 1 kołek.',3,True)
+            i.addTextBoxCommandInput('status','Wskazówka','Auto proporcje: zmień średnicę. Luzy pozostają bez zmian. Wybierz bryły i początki połączeń.',3,True)
+            sync_auto(i)
             key=id(command)
             e=Execute(); v=Validate(); ch=Changed(); d=Destroy(key)
             sessions[key]=[e,v,ch,d]

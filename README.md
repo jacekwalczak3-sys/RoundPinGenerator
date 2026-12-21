@@ -1,10 +1,18 @@
 # Round Pin Generator for Autodesk Fusion 360
 
-**Version 1.0.0 · MIT License**
+**Version 1.1.0 · MIT License**
 
 Generate integrated cylindrical pins and matching sockets in two existing solid bodies for 3D printing. The snap-fit mode creates a split flexible pin with a tapered head and an internal socket shoulder. No separate pin needs to be printed.
 
-**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip)**
+**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.1.zip)**
+
+Previous version: [v1.0 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip).
+
+## What's new in v1.1 / Nowości w v1.1
+
+- **Auto proportions** (Auto proporcje) is enabled by default. Change the pin diameter to automatically calculate the protruding length, head protrusion, taper, split depth and width. Uncheck to edit geometry manually. Radial/axial clearance and extra socket depth remain independently editable. Small diameters use practical minimum feature sizes.
+- **Auto proporcje**: zmiana średnicy automatycznie przelicza geometrię. Odznacz, aby przejść do trybu ręcznego. Luzy i zapas dna nie zmieniają się automatycznie.
+- Updating / Aktualizacja: stop the add-in in Shift+S, close Fusion, replace the original RoundPinGenerator folder with the new one, then launch and enable the add-in again.
 
 ## English
 
@@ -43,7 +51,7 @@ Open Round Pin Generator, choose a connector type, set dimensions, select the bo
 The socket entrance diameter is 6.30 mm with these defaults. The wider internal chamber is 7.30 mm. Adjust clearances to your printer, material and orientation. Test a single pin first.
 
 ### Status and limitations
-Version 1.0 is an initial experimental release. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
+Version 1.1 is an experimental update. Automatic dimensions, manual override and unchanged clearances were verified with a simulated input dialog; geometry was checked for diameters from 2 to 50 mm. The new dialog still needs a live Fusion test. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
 
 ## Polski
 
@@ -55,7 +63,7 @@ Wtyczka automatycznie wykonuje okrągłe kołki w pierwszej bryle i dopasowane g
 
 Szczegóły: [Instrukcja po polsku](RoundPinGenerator/Instrukcja_PL.txt).
 
-Pierwsza wersja eksperymentalna: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
+Wersja eksperymentalna 1.1: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
 
 ## License
 
