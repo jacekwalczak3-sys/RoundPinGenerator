@@ -1,12 +1,20 @@
 # Round Pin Generator for Autodesk Fusion 360
 
-**Version 1.3.0 · MIT License**
+**Version 1.4.0 · MIT License**
 
 Generate integrated cylindrical pins and matching sockets in two existing solid bodies for 3D printing. The snap-fit mode creates a split flexible pin with a tapered head and an internal socket shoulder. No separate pin needs to be printed.
 
-**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.3.zip)**
+**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.4.zip)**
 
-Previous versions: [v1.2 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.2.zip), [v1.1 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.1.zip), [v1.0 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip).
+Previous versions: [v1.3 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.3.zip), [v1.2 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.2.zip), [v1.1 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.1.zip), [v1.0 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip).
+
+## What's new in v1.4 / Nowości w v1.4
+
+- The add-in automatically reads the language selected in Fusion at startup, rather than the operating system language. No separate language selector is needed.
+- Polish, English, German, French, Spanish and Italian translations for both commands, field labels, tips, and custom validation messages. Other languages fall back to English. System/API diagnostics may still be in English.
+- Restart Fusion after changing its interface language. Keep translations.json inside the add-in folder.
+- **Automatyczny język**: wtyczka przy uruchomieniu dopasowuje język do Fusion. Polski, angielski, niemiecki, francuski, hiszpański i włoski; dla innych języków angielski.
+- Tested language detection, generation and export dialogs through a simulated Fusion API; real Fusion UI and Bambu Studio still require verification. The geometry is unchanged from v1.3.
 
 ## What's new in v1.3 / Nowości w v1.3
 
@@ -40,7 +48,7 @@ Previous versions: [v1.2 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGener
 - Adjustable diameter, protruding length, radial and axial clearances, split width and depth, and snap head geometry.
 - Select 1–50 joint origins and generate all connectors in one operation.
 - Automatic orientation detection and basic geometry validation.
-- Polish command dialog.
+- Automatic multilingual command dialogs.
 
 ### Installation on Windows
 1. Download and extract the ZIP.
@@ -69,11 +77,11 @@ Open Round Pin Generator, choose a connector type, set dimensions, select the bo
 The socket entrance diameter is 6.30 mm with these defaults. The wider internal chamber is 7.30 mm. Adjust clearances to your printer, material and orientation. Test a single pin first.
 
 ### Status and limitations
-Version 1.3 is experimental; the 1.1 features remain available. Automatic dimensions, manual override and unchanged clearances were verified with a simulated input dialog; geometry was checked for diameters from 2 to 50 mm. The new dialog still needs a live Fusion test. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
+Version 1.4 is experimental; the 1.1 features remain available. Automatic dimensions, manual override and unchanged clearances were verified with a simulated input dialog; geometry was checked for diameters from 2 to 50 mm. The new dialog still needs a live Fusion test. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
 
 ## Polski
 
-Wtyczka automatycznie wykonuje okrągłe kołki w pierwszej bryle i dopasowane gniazda w drugiej. Dostępny jest kołek gładki oraz sprężysty zatrzask na klik. Ustawienia są po polsku.
+Wtyczka automatycznie wykonuje okrągłe kołki w pierwszej bryle i dopasowane gniazda w drugiej. Dostępny jest kołek gładki oraz sprężysty zatrzask na klik. Ustawienia automatycznie dopasowują się do języka Fusion (polski, angielski, niemiecki, francuski, hiszpański, włoski).
 
 **Instalacja:** pobierz gotowy ZIP, rozpakuj folder RoundPinGenerator i skopiuj go do `%appdata%\Autodesk\Autodesk Fusion 360\API\AddIns`. W Fusion naciśnij Shift+S, włącz dodatek, a następnie otwórz **Bryła → Utwórz → Round Pin Generator**.
 
@@ -81,7 +89,7 @@ Wtyczka automatycznie wykonuje okrągłe kołki w pierwszej bryle i dopasowane g
 
 Szczegóły: [Instrukcja po polsku](RoundPinGenerator/Instrukcja_PL.txt).
 
-Wersja eksperymentalna 1.3: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
+Wersja eksperymentalna 1.4: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
 
 ## License
 

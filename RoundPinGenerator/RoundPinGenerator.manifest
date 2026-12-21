@@ -3,8 +3,10 @@
   "type": "addin",
   "id": "633dcdb9-6bde-4e16-b9f0-55c0f6da733d",
   "author": "Round Pin Generator",
-  "description": {"": "Okrągłe kołki zintegrowane z bryłą, otwory i zatrzaski."},
-  "version": "1.3.0",
+  "description": {
+    "": "Round pins, snap fits, socket chamfers and Bambu 3MF reinforcement."
+  },
+  "version": "1.4.0",
   "runOnStartup": false,
   "supportedOS": "windows|mac",
   "editEnabled": true

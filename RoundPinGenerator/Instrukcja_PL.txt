@@ -1,4 +1,4 @@
-ROUND PIN GENERATOR 1.3 — AUTODESK FUSION
+ROUND PIN GENERATOR 1.4 — AUTODESK FUSION
 =======================================
 
 Cel: dokładnie dwie części do wydruku. W części A kołki są częścią
@@ -17,6 +17,19 @@ INSTALACJA (Windows)
 5. Otwórz Fusion, naciśnij Shift+S, znajdź RoundPinGenerator i
    włącz przełącznik Uruchom. Opcjonalnie Uruchom przy starcie.
 6. W menu Bryła → Utwórz pojawi się Round Pin Generator.
+
+NOWOŚĆ W WERSJI 1.4 — AUTOMATYCZNY JĘZYK
+======================================
+Wtyczka odczytuje język interfejsu Autodesk Fusion przy starcie.
+Obsługiwane: polski, angielski, niemiecki, francuski,
+hiszpański i włoski. Dla pozostałych języków używa angielskiego.
+Nie trzeba ustawiać języka we wtyczce. Po zmianie języka Fusion
+uruchom ponownie program. Przetłumaczono oba okna, etykiety,
+podpowiedzi i komunikaty własnej walidacji. Szczegóły błędów
+systemowych lub technicznych mogą pozostać po angielsku.
+Geometria i zapisane dane wzmocnień nie zależą od języka.
+Plik translations.json musi pozostać w folderze dodatku.
+Testy w symulowanym API potwierdziły wszystkie sześć języków.
 
 NOWOŚĆ W WERSJI 1.3 — FAZKA WEJŚCIOWA GNIAZDA
 =============================================
