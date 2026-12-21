@@ -1,4 +1,4 @@
-# Round Pin Generator 1.2 — original Autodesk Fusion add-in.
+# Round Pin Generator 1.3 — original Autodesk Fusion add-in.
 # Fusion API uses centimetres internally. All displayed dimensions are mm.
 import adsk.core as c
 import adsk.fusion as f
@@ -91,6 +91,36 @@ def sync_auto(i):
         if not field.isValidExpression or abs(field.value - value) > 1e-8:
             field.value = value
 
+def entry_chamfer_limit(snap,L,nose,axial):
+    # Keep at least 0.5 mm of straight bore before the retaining shoulder
+    # (or before the end of the pin for smooth sockets).
+    return max(0.0, L-(nose+axial if snap else 0)-.05)
+
+def suggested_chamfer(diam,snap,L,nose,axial):
+    # 45 degrees: equal radial and axial dimensions. Round in mm to .01.
+    limit=entry_chamfer_limit(snap,L,nose,axial)
+    return max(0.0,min(round(diam/12,3),math.floor((limit+1e-10)*1000)/1000))
+
+def sync_chamfer(i):
+    auto=i.itemById('chamfer_auto').value
+    field=i.itemById('entry_chamfer')
+    field.isEnabled=not auto
+    if not auto:
+        return
+    ids=['diam','length','nose','axial','gap']
+    if not all(i.itemById(k).isValidExpression for k in ids):
+        return
+    d=i.itemById('diam').value
+    if not math.isfinite(d) or d<.2:
+        return
+    snap=i.itemById('mode').selectedItem.index==1
+    geom=suggested_geometry(d,i.itemById('gap').value) if i.itemById('auto').value else None
+    L=geom['length'] if geom is not None else i.itemById('length').value
+    nose=geom['nose'] if geom is not None else i.itemById('nose').value
+    value=suggested_chamfer(d,snap,L,nose,i.itemById('axial').value)
+    if not field.isValidExpression or abs(field.value-value)>1e-8:
+        field.value=value
+
 def settings(i):
     # All lengths in cm. Gap is RADIAL, not diametral.
     def v(name):
@@ -121,10 +151,14 @@ def settings(i):
         require(depth>nose+0.12 and depth+slot/2<L-0.10,'Szczelina musi sięgać za zaczep, lecz zostawić min. 1 mm pełnej nasady.')
         require(2*(rise-gap)+0.01<=slot<r*1.3,'Szczelina za wąska na ugięcie zaczepu albo za szeroka.')
         require(0.0<=axial<min(nose, L-nose)*0.5,'Za duży luz osiowy zaczepu.')
-    return snap,r,L,gap,bottom,rise,nose,depth,slot,axial
+    entry=suggested_chamfer(d,snap,L,nose,axial) if i.itemById('chamfer_auto').value else v('entry_chamfer')
+    limit=entry_chamfer_limit(snap,L,nose,axial)
+    require(0<=entry<=limit+1e-9,
+            'Fazka wejściowa: 0–%.2f mm. Pozostaw min. 0,5 mm prostej szyjki gniazda.'%(limit*10))
+    return snap,r,L,gap,bottom,rise,nose,depth,slot,axial,entry
 
 def make_pair(p,x,y,z,s):
-    snap,r,L,gap,bottom,rise,nose,depth,slot,axial=s
+    snap,r,L,gap,bottom,rise,nose,depth,slot,axial,entry=s
     # Embed by 0.35 mm to ensure pin joins the first body.
     embed=0.035
     eps=0.002
@@ -149,6 +183,11 @@ def make_pair(p,x,y,z,s):
         pin=cyl(p,z,-embed,L-chamfer+eps,r)
         union(pin,cyl(p,z,L-chamfer,L,r,r-chamfer*0.6))
         socket=cyl(p,z,-eps,L+bottom,r+gap)
+    if entry>0:
+        # A true 45-degree conical entrance. Extend outside the mating plane
+        # by eps; measured at z=0 its radius is exactly r+gap+entry.
+        # Overlap the existing socket to union the cut tools reliably.
+        union(socket,cyl(p,z,-eps,entry,r+gap+entry+eps,r+gap))
     return pin,socket
 
 def orient(j,a,b):
@@ -216,7 +255,7 @@ def store_reinforcement(body,records):
 
 def reinforcement_record(p,x,y,z,s,reinforcement):
     base,density=reinforcement
-    snap,r,L,gap,bottom,rise,nose,depth,slot,axial=s
+    snap,r,L,gap,bottom,rise,nose,depth,slot,axial,entry=s
     # Slight radial/axial margin includes the whole pin, including the snap head.
     # This is virtual modifier geometry, never joined to printable geometry.
     return dict(p=xyz(p),x=xyz(x),y=xyz(y),z=xyz(z),
@@ -233,7 +272,7 @@ def generate(inputs):
     require(a!=b,'Wybierz dwie różne bryły.')
     comp=a.parentComponent
     require(comp==b.parentComponent and not a.assemblyContext and not b.assemblyContext,
-        'Wersja 1.2 obsługuje dwie lokalne bryły w tym samym komponencie (najlepiej Bryły w głównym projekcie).')
+        'Wersja 1.3 obsługuje dwie lokalne bryły w tym samym komponencie (najlepiej Bryły w głównym projekcie).')
     require(a.isSolid and b.isSolid,'Wybierz dwie bryły pełne.')
     s=settings(inputs)
     reinforcement=reinforcement_settings(inputs)
@@ -323,6 +362,8 @@ class Changed(c.InputChangedEventHandler):
             snap=i.itemById('mode').selectedItem.index==1
             if args.input.id in ('diam','gap','auto','mode'):
                 sync_auto(i)
+            if args.input.id in ('diam','gap','auto','mode','length','nose','axial','chamfer_auto'):
+                sync_chamfer(i)
             for name in ('rise','nose','depth','slot','axial'):
                 i.itemById(name).isVisible=snap
             enabled=i.itemById("reinforce").value
@@ -365,6 +406,10 @@ class Created(c.CommandCreatedEventHandler):
             val('length','Długość wystająca',10)
             val('gap','Luz promieniowy (na stronę)',0.15)
             val('bottom','Zapas głębokości gniazda',0.6)
+            chamfer_auto=i.addBoolValueInput('chamfer_auto','Auto fazka otworu 45°',True,'',True)
+            chamfer_auto.tooltip='Fazka wejściowa = średnica kołka / 12 (z ograniczeniem głębokości).'
+            entry=val('entry_chamfer','Fazka otworu 45°',0.5)
+            entry.tooltip='Odznacz Auto fazka, aby ustawić własny wymiar. 0 mm wyłącza fazkę.'
             val('rise','Występ zatrzasku (promieniowy)',0.5)
             val('nose','Długość stożka zatrzasku',2.5)
             val('depth','Długość rozcięcia',7)
@@ -384,6 +429,7 @@ class Created(c.CommandCreatedEventHandler):
             selection('origins','Początki połączeń (1–50)','Wskaż wszystkie początki połączeń na styku brył.','JointOrigins',1,50)
             i.addTextBoxCommandInput('status','Wskazówka','Auto proporcje: zmień średnicę. Luzy pozostają bez zmian. Wybierz bryły i początki połączeń.',3,True)
             sync_auto(i)
+            sync_chamfer(i)
             key=id(command)
             e=Execute(); v=Validate(); ch=Changed(); d=Destroy(key)
             sessions[key]=[e,v,ch,d]
@@ -423,7 +469,7 @@ class ExportExecute(c.CommandEventHandler):
             bodies=[sel.selection(k).entity for k in range(sel.selectionCount)]
             objects=[prepare_export(b) for b in bodies]
             n=sum(len(parts)-1 for _,parts in objects)
-            require(n>0,'Brak zapisanych wzmocnień. Wygeneruj kołki w wersji 1.2 z zaznaczoną opcją wzmocnienia.')
+            require(n>0,'Brak zapisanych wzmocnień. Wygeneruj kołki w wersji 1.3 z zaznaczoną opcją wzmocnienia.')
             dialog=UI.createFileDialog()
             dialog.title='Zapisz model z modyfikatorami Bambu Studio'
             dialog.filter='Bambu 3MF (*.3mf)'

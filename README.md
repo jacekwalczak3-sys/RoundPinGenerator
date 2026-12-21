@@ -1,12 +1,21 @@
 # Round Pin Generator for Autodesk Fusion 360
 
-**Version 1.2.0 · MIT License**
+**Version 1.3.0 · MIT License**
 
 Generate integrated cylindrical pins and matching sockets in two existing solid bodies for 3D printing. The snap-fit mode creates a split flexible pin with a tapered head and an internal socket shoulder. No separate pin needs to be printed.
 
-**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.2.zip)**
+**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.3.zip)**
 
-Previous versions: [v1.1 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.1.zip), [v1.0 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip).
+Previous versions: [v1.2 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.2.zip), [v1.1 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.1.zip), [v1.0 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip).
+
+## What's new in v1.3 / Nowości w v1.3
+
+- **Auto fazka otworu 45°**: automatic 45-degree socket entrance chamfer in both smooth and snap-fit modes. Suggested size is pin diameter / 12, rounded to 0.01 mm and limited to preserve a straight section of the socket before its retaining shoulder. For a 6 mm pin and 0.15 mm radial clearance, the entrance is 7.30 mm and the throat stays 6.30 mm.
+- Uncheck Auto fazka to enter a custom size; enter 0 mm to disable. The chamfer has its own auto setting independent of Auto proporcje. Pin geometry and socket shoulder remain unchanged.
+- **Fazka wejściowa 45°** ułatwia wsuwanie kołków. Domyślne 0,50 mm przy Ø6 mm; można ustawić ręcznie lub wyłączyć wartością 0 mm.
+- For existing pins/sockets, undo and regenerate to add the chamfer.
+- Tested with independent OpenCascade geometry and measured cross-sections, including auto/manual/off modes and retention shoulder preservation. Live Fusion and Bambu Studio still require verification.
+- [Example 3MF: four chamfered sockets and 100% infill modifiers](Przyklad_RoundPin_fazka_100.3mf).
 
 ## What's new in v1.2 / Nowości w v1.2
 
@@ -60,7 +69,7 @@ Open Round Pin Generator, choose a connector type, set dimensions, select the bo
 The socket entrance diameter is 6.30 mm with these defaults. The wider internal chamber is 7.30 mm. Adjust clearances to your printer, material and orientation. Test a single pin first.
 
 ### Status and limitations
-Version 1.2 is experimental; the 1.1 features remain available. Automatic dimensions, manual override and unchanged clearances were verified with a simulated input dialog; geometry was checked for diameters from 2 to 50 mm. The new dialog still needs a live Fusion test. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
+Version 1.3 is experimental; the 1.1 features remain available. Automatic dimensions, manual override and unchanged clearances were verified with a simulated input dialog; geometry was checked for diameters from 2 to 50 mm. The new dialog still needs a live Fusion test. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
 
 ## Polski
 
@@ -72,7 +81,7 @@ Wtyczka automatycznie wykonuje okrągłe kołki w pierwszej bryle i dopasowane g
 
 Szczegóły: [Instrukcja po polsku](RoundPinGenerator/Instrukcja_PL.txt).
 
-Wersja eksperymentalna 1.2: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
+Wersja eksperymentalna 1.3: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
 
 ## License
 

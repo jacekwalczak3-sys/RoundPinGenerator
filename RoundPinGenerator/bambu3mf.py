@@ -73,7 +73,7 @@ def write_3mf(filename, objects):
     ET.SubElement(root,'metadata',name='BambuStudio:3mfVersion').text='1'
     # Compatibility marker used by Bambu's model reader. The actual authoring tool is below.
     ET.SubElement(root,'metadata',name='Application').text='BambuStudio-02.00.00.00'
-    ET.SubElement(root,'metadata',name='Designer').text='Round Pin Generator 1.2'
+    ET.SubElement(root,'metadata',name='Designer').text='Round Pin Generator 1.3'
     resources=ET.SubElement(root,'resources')
     build=ET.SubElement(root,'build',{'p:UUID':uid()})
     cfg=ET.Element('config')

@@ -1,4 +1,4 @@
-ROUND PIN GENERATOR 1.2 — AUTODESK FUSION
+ROUND PIN GENERATOR 1.3 — AUTODESK FUSION
 =======================================
 
 Cel: dokładnie dwie części do wydruku. W części A kołki są częścią
@@ -17,6 +17,28 @@ INSTALACJA (Windows)
 5. Otwórz Fusion, naciśnij Shift+S, znajdź RoundPinGenerator i
    włącz przełącznik Uruchom. Opcjonalnie Uruchom przy starcie.
 6. W menu Bryła → Utwórz pojawi się Round Pin Generator.
+
+NOWOŚĆ W WERSJI 1.3 — FAZKA WEJŚCIOWA GNIAZDA
+=============================================
+Auto fazka otworu 45° jest domyślnie zaznaczona.
+Wymiar fazki = średnica trzonu / 12, z dokładnością do 0,01 mm
+i ograniczeniem w przypadku krótkich gniazd. Kołek 6 mm ma
+fazkę 0,50 × 45°, a otwór z luzem 0,15 mm na stronę ma
+średnicę 6,30 mm w szyjce oraz 7,30 mm na wejściu.
+Fazka jest wykonywana na krawędzi wejścia otworu, zarówno
+w trybie gładkim, jak i zatrzaskowym. Nie zmienia kołka,
+średnicy szyjki ani krawędzi zatrzymującej wewnątrz gniazda.
+Odznacz Auto fazka, aby podać własny wymiar lub wpisz 0 mm,
+aby ją wyłączyć. Auto fazka działa niezależnie od Auto proporcje.
+Kontrola pozostawia co najmniej 0,5 mm prostej szyjki przed
+wewnętrznym stopniem (lub końcem kołka w trybie gładkim).
+Zbyt duża fazka może nie zmieścić się przy krawędzi bryły;
+generator sprawdza geometrię przed jej wykonaniem.
+W istniejącym modelu cofnij generowanie kołków i wykonaj je
+ponownie w nowej wersji. Nie trzeba zmieniać punktów połączeń.
+Wykonano niezależne testy geometrii i przekrojów (45°, średnica
+wejściowa, szyjka oraz stopień) w obu trybach. Dialog Fusion,
+import Bambu Studio i fizyczne pasowanie nadal wymagają próby.
 
 NOWOŚĆ W WERSJI 1.2 — WZMOCNIENIE DO DRUKU
 =========================================
@@ -87,6 +109,7 @@ USTAWIENIA DOMYŚLNE (mm)
 - średnica trzonu: 6
 - długość wystająca: 10
 - luz promieniowy: 0,15 (otwór ma średnicę 6,30)
+- fazka wejścia: 0,50 × 45° (wejście Ø7,30)
 - zapas dna: 0,60
 - występ zatrzasku: 0,50 (maks. średnica kołka 7,00)
 - długość stożka: 2,50
@@ -108,7 +131,7 @@ połączenia bez oceny wytrzymałości w elementach odpowiedzialnych
 za bezpieczeństwo.
 
 OGRANICZENIA
-- Wersja 1.2: lokalne dwie bryły z tego samego komponentu, bez
+- Wersja 1.3: lokalne dwie bryły z tego samego komponentu, bez
   zewnętrznych wystąpień, punkty typu Joint Origin.
 - Brak podglądu na żywo; walidacja odbywa się po kliknięciu OK.
 - Wstawiane są narzędzia BRep oraz funkcje połączenia i wycięcia
