@@ -1,4 +1,4 @@
-# Round Pin Generator 1.5 — original Autodesk Fusion add-in.
+# Round Pin Generator 1.6 — original Autodesk Fusion add-in.
 # Fusion API uses centimetres internally. All displayed dimensions are mm.
 import adsk.core as c
 import adsk.fusion as f
@@ -11,6 +11,9 @@ import importlib.util
 _spec = importlib.util.spec_from_file_location("round_pin_bambu3mf", os.path.join(os.path.dirname(__file__), "bambu3mf.py"))
 bambu = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bambu)
+_anchor_spec = importlib.util.spec_from_file_location("round_pin_anchors", os.path.join(os.path.dirname(__file__), "anchors.py"))
+anchors = importlib.util.module_from_spec(_anchor_spec)
+_anchor_spec.loader.exec_module(anchors)
 
 APP = c.Application.get()
 UI = APP.userInterface
@@ -273,20 +276,64 @@ def signature(body):
     box=body.boundingBox
     return xyz(box.minPoint)+xyz(box.maxPoint)+[body.volume]+xyz(body.physicalProperties.centerOfMass)
 
-def reinforcement_records(body):
+def read_reinforcement(body):
     attr=body.attributes.itemByName(ATTR_GROUP,ATTR_NAME)
-    if not attr:
-        return []
-    data=json.loads(attr.value)
+    return json.loads(attr.value) if attr else {'signature':[], 'pins':[]}
+
+def face_anchors(body):
+    cones=[]; cylinders=[]
+    for face in body.faces:
+        try:
+            geom=face.geometry
+            cone=c.Cone.cast(geom)
+            cylinder=c.Cylinder.cast(geom) if not cone else None
+            if not cone and not cylinder: continue
+            pts=[xyz(v.geometry) for v in face.vertices]
+            # Closed circle edges may have only a seam vertex. Add the actual
+            # edge start point if available; never use the infinite cone bounds.
+            for edge in face.edges:
+                try:
+                    v=edge.startVertex
+                    if v: pts.append(xyz(v.geometry))
+                    v=edge.endVertex
+                    if v: pts.append(xyz(v.geometry))
+                except Exception:
+                    pass
+            if cone:
+                anchor=anchors.cone_anchor(xyz(cone.origin),xyz(cone.axis),pts)
+                if anchor: cones.append(anchor)
+            elif cylinder:
+                anchor=anchors.cylinder_anchor(xyz(cylinder.origin),xyz(cylinder.axis),cylinder.radius,pts)
+                if anchor: cylinders.append(anchor)
+        except Exception:
+            # One unrelated face must not block adding new connectors.
+            continue
+    return cones,cylinders
+
+def reinforcement_records(body,force=False):
+    data=read_reinforcement(body)
+    records=data['pins']
+    if not records: return []
     now=signature(body)
-    require(len(now)==len(data['signature']) and all(abs(x-y)<=max(1e-6,abs(y)*1e-8) for x,y in zip(now,data['signature'])),
-            tr(21))
-    return data['pins']
+    old=data.get('signature',[])
+    same=len(now)==len(old) and all(abs(x-y)<=max(1e-6,abs(y)*1e-8) for x,y in zip(now,old))
+    if same and not force:
+        return records
+    cones,cylinders=face_anchors(body)
+    delta=anchors.signature_translation(old,now)
+    return anchors.resolve(records,cones,cylinders,delta)
 
 def store_reinforcement(body,records):
     if records:
         attr=body.attributes.add(ATTR_GROUP,ATTR_NAME,json.dumps({'signature':signature(body),'pins':records},separators=(',',':')))
         require(attr is not None,tr(22))
+
+def refresh_after_edit(body,records,reserved=()):
+    # Records already matched in the preflight; locate them on the changed
+    # result, preserving any records we cannot safely associate.
+    if not records: return []
+    cones,cylinders=face_anchors(body)
+    return anchors.resolve(records,cones,cylinders,reserved=reserved)
 
 def reinforcement_record(p,x,y,z,s,reinforcement):
     base,density=reinforcement
@@ -295,7 +342,9 @@ def reinforcement_record(p,x,y,z,s,reinforcement):
     # This is virtual modifier geometry, never joined to printable geometry.
     return dict(p=xyz(p),x=xyz(x),y=xyz(y),z=xyz(z),
                 radius=r+(rise if snap else 0)+.025,
-                start=-base,end=L+.025,density=density)
+                start=-base,end=L+.025,density=density,
+                snap=snap,shank_radius=r,cone_length=nose if snap else min(.07,L*.2,r*.25)-.002,
+                tip_radius=r*.76 if snap else r-min(.07,L*.2,r*.25)*.6)
 
 def generate(inputs):
     global TEMP
@@ -312,7 +361,8 @@ def generate(inputs):
     s=settings(inputs)
     reinforcement=reinforcement_settings(inputs)
     records=reinforcement_records(a)
-    require(not reinforcement_records(b), tr(27))
+    other_records=reinforcement_records(b)
+    new_records=[]
     origins=inputs.itemById('origins')
     pins=[]; sockets=[]
     # Preflight without modifying the live document.
@@ -323,7 +373,7 @@ def generate(inputs):
         p,x,y,z=orient(j,a,b)
         pin,socket=make_pair(p,x,y,z,s)
         if reinforcement:
-            records.append(reinforcement_record(p,x,y,z,s,reinforcement))
+            new_records.append(reinforcement_record(p,x,y,z,s,reinforcement))
         require(overlap(pin,a)>0.00001,tr(29)%(n+1))
         require(overlap(socket,b)>socket.volume*0.975,
                 tr(30)%(n+1))
@@ -358,11 +408,23 @@ def generate(inputs):
     for k,t in enumerate(stored):
         t.name=(tr(39) if k<N else tr(40))+str(k%N+1)
     joined=combine(comp,a,stored[:N],f.FeatureOperations.JoinFeatureOperation,tr(41))
-    combine(comp,b,stored[N:],f.FeatureOperations.CutFeatureOperation,tr(42))
-    if records:
+    cut_result=combine(comp,b,stored[N:],f.FeatureOperations.CutFeatureOperation,tr(42))
+    unresolved_count=0
+    if records or new_records:
         require(joined.bodies.count==1,tr(43))
-        store_reinforcement(joined.bodies.item(0),records)
+        body=joined.bodies.item(0)
+        refreshed=refresh_after_edit(body,records,new_records)+new_records
+        store_reinforcement(body,refreshed)
+        unresolved_count+=sum(bool(q.get("unresolved")) for q in refreshed)
+    if other_records:
+        require(cut_result.bodies.count==1,tr(43))
+        body=cut_result.bodies.item(0)
+        refreshed=refresh_after_edit(body,other_records)
+        store_reinforcement(body,refreshed)
+        unresolved_count+=sum(bool(q.get("unresolved")) for q in refreshed)
     APP.activeViewport.refresh()
+    if unresolved_count:
+        UI.messageBox(tr(101)%unresolved_count,"Round Pin Generator")
 
 class Execute(c.CommandEventHandler):
     def notify(self,args):
@@ -484,10 +546,13 @@ def body_mesh(body):
     require(len(inds)%3==0,tr(82))
     return vertices,[tuple(inds[k:k+3]) for k in range(0,len(inds),3)]
 
-def prepare_export(body):
+def prepare_export(body,skip_unresolved=False):
     require(body.isSolid and not body.assemblyContext,
             tr(83))
     records=reinforcement_records(body)
+    missing=sum(bool(r.get('unresolved')) for r in records)
+    require(skip_unresolved or not missing,tr(21)%(body.name,missing))
+    records=[r for r in records if not r.get('unresolved')]
     v,t=body_mesh(body)
     name=body.name
     parts=[(name,v,t,None)]
@@ -495,16 +560,19 @@ def prepare_export(body):
         v,t=bambu.cylinder_mesh([q*10 for q in rec['p']],rec['x'],rec['y'],rec['z'],
                                 rec['radius']*10,rec['start']*10,rec['end']*10)
         parts.append((tr(84)%(k,rec['density']),v,t,rec['density']))
-    return name,parts
+    return (name,parts),missing
 
 class ExportExecute(c.CommandEventHandler):
     def notify(self,args):
         try:
             sel=args.command.commandInputs.itemById('bodies')
             bodies=[sel.selection(k).entity for k in range(sel.selectionCount)]
-            objects=[prepare_export(b) for b in bodies]
+            allow=args.command.commandInputs.itemById('skip_unresolved').value
+            prepared=[prepare_export(b,allow) for b in bodies]
+            objects=[v[0] for v in prepared]
+            skipped=sum(v[1] for v in prepared)
             n=sum(len(parts)-1 for _,parts in objects)
-            require(n>0,tr(85))
+            require(n>0 or (allow and skipped>0),tr(85))
             dialog=UI.createFileDialog()
             dialog.title=tr(86)
             dialog.filter='Bambu 3MF (*.3mf)'
@@ -515,7 +583,7 @@ class ExportExecute(c.CommandEventHandler):
             if not path.lower().endswith('.3mf'):
                 path+='.3mf'
             bambu.write_3mf(path,objects)
-            UI.messageBox(tr(87)%(len(objects),n),'Round Pin — Bambu 3MF')
+            UI.messageBox(tr(87)%(len(objects),n)+(tr(100)%skipped if skipped else ''),'Round Pin — Bambu 3MF')
         except Exception as e:
             args.executeFailed=True
             args.executeFailedMessage=str(e)
@@ -529,6 +597,7 @@ class ExportCreated(c.CommandCreatedEventHandler):
             sel=i.addSelectionInput('bodies',tr(89),tr(90))
             sel.addSelectionFilter('SolidBodies')
             sel.setSelectionLimits(1,20)
+            i.addBoolValueInput('skip_unresolved',tr(99),True,'',False)
             i.addTextBoxCommandInput('info',tr(91),tr(92),5,True)
             key=id(command)
             e=ExportExecute(); d=Destroy(key)

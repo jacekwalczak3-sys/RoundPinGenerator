@@ -1,12 +1,20 @@
 # Round Pin Generator for Autodesk Fusion 360
 
-**Version 1.5.0 · MIT License**
+**Version 1.6.0 · MIT License**
 
 Generate integrated cylindrical pins and matching sockets in two existing solid bodies for 3D printing. The snap-fit mode creates a split flexible pin with a tapered head and an internal socket shoulder. No separate pin needs to be printed.
 
-**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.5.zip)**
+**[Download the ready-to-install ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.6.zip)**
 
-Previous versions: [v1.4 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.4.zip), [v1.3 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.3.zip), [v1.2 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.2.zip), [v1.1 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.1.zip), [v1.0 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip).
+Previous versions: [v1.5 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.5.zip), [v1.4 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.4.zip), [v1.3 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.3.zip), [v1.2 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.2.zip), [v1.1 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.1.zip), [v1.0 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_v1.0.zip).
+
+## What's new in v1.6 / Nowości w v1.6
+
+- Changed or moved bodies no longer block generating more pins. A body can contain both pins and sockets.
+- Before export, existing reinforcement regions are re-associated with the actual trimmed cone and coaxial shank geometry where possible. Legacy v1.2–1.5 records are supported. Circular modifiers do not require preserving rotation around the pin axis.
+- If the original pin cannot be safely located, its record is preserved but marked unresolved; export does not silently place it elsewhere. The new **Skip unresolved reinforcements** checkbox (off by default) allows an explicit export without those regions. Those pins may have normal infill.
+- Independent geometry tests covered moving and rotating a pin array, smooth pins, old/copy metadata, ambiguous assignments and missing geometry. Matching is heuristic, not fully associative; symmetric edits and different reinforcement settings can be ambiguous. Verify modifier location and sliced preview. Live Fusion and Bambu Studio still require testing.
+- **Nie blokuje generowania kolejnych kołków po przesunięciu bryły.** Wzmacnianie jest odzyskiwane z geometrii, gdy można rozpoznać kołek. Nierozpoznane dane pozostają zapisane; do eksportu można je świadomie pominąć.
 
 ## What's new in v1.5 / Nowości w v1.5
 
@@ -38,7 +46,7 @@ Previous versions: [v1.4 ZIP](https://github.com/jacekwalczak3-sys/RoundPinGener
 - **Reinforcement for 3MF printing** is on by default: 100% infill for each pin, including a 3 mm region in the base. Choose 20–100% infill and 0–50 mm base depth. The modifier radius adapts to the full pin head. No extra CAD bodies are created.
 - **Solid → Create → Round Pin — eksport Bambu 3MF**: select the pin body (and optionally the socket body), save the 3MF, open it in Bambu Studio and set your printer/material profile. Parts are placed side by side initially. Arrange and orient them in the slicer.
 - In Bambu Studio's Objects tab, verify that each pin region is a modifier, with the specified infill. Check sliced Preview before printing. If modifiers appear as printable geometry, stop. The file is not intended for generic 3MF viewers or unsupported slicers.
-- The model-only export stores Bambu part-level overrides but no printer or filament profile. Standard STL export remains unchanged. Export before moving/editing the CAD body; modifier locations are not associative. Regenerate pins originally created with v1.0 or v1.1.
+- The model-only export stores Bambu part-level overrides but no printer or filament profile. Standard STL export remains unchanged. Version 1.6 attempts to recover modifier locations after moving/editing the CAD body; matching is not fully associative. Regenerate pins originally created with v1.0 or v1.1.
 - **Wzmocnienie do druku 3MF**: domyślnie 100% i 3 mm w głąb nasady. Wybierz bryły w nowym poleceniu eksportu. W Bambu Studio sprawdź typ modyfikatorów i podgląd wypełnienia przed drukiem.
 - Experimental: XML/ZIP structure and independent lib3mf read passed, as did CAD geometry coverage for four pins. Live Fusion and Bambu Studio slicing are not yet tested.
 
@@ -85,7 +93,7 @@ Open Round Pin Generator, choose a connector type, set dimensions, select the bo
 The socket entrance diameter is 6.30 mm with these defaults. The wider internal chamber is 7.30 mm. Adjust clearances to your printer, material and orientation. Test a single pin first.
 
 ### Status and limitations
-Version 1.5 is experimental; the 1.1 features remain available. Automatic dimensions, manual override and unchanged clearances were verified with a simulated input dialog; geometry was checked for diameters from 2 to 50 mm. The new dialog still needs a live Fusion test. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
+Version 1.6 is experimental; the 1.1 features remain available. Automatic dimensions, manual override and unchanged clearances were verified with a simulated input dialog; geometry was checked for diameters from 2 to 50 mm. The new dialog still needs a live Fusion test. Python syntax and the default geometry with five connectors were checked using an independent OpenCascade geometry test; the first user test successfully generated integrated pins in Fusion. Socket fit, retention force, durability and physical prints have not yet been validated. No live preview or fully associative dimensions: undo and regenerate to change settings. Only local bodies in the same component are supported. Do not rely on unvalidated printed connectors in safety-critical applications.
 
 ## Polski
 
@@ -97,7 +105,7 @@ Wtyczka automatycznie wykonuje okrągłe kołki w pierwszej bryle i dopasowane g
 
 Szczegóły: [Instrukcja po polsku](RoundPinGenerator/Instrukcja_PL.txt).
 
-Wersja eksperymentalna 1.5: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
+Wersja eksperymentalna 1.6: wykonaj próbę na pojedynczym kołku, zanim wydrukujesz docelową część. Nie potwierdzono jeszcze fizycznego pasowania i wytrzymałości.
 
 ## License
 

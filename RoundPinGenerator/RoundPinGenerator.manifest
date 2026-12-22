@@ -6,7 +6,7 @@
   "description": {
     "": "Round pins, snap fits, socket chamfers and Bambu 3MF reinforcement."
   },
-  "version": "1.5.0",
+  "version": "1.6.0",
   "runOnStartup": false,
   "supportedOS": "windows|mac",
   "editEnabled": true

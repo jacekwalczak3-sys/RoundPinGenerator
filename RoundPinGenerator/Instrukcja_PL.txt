@@ -1,4 +1,4 @@
-ROUND PIN GENERATOR 1.5 — AUTODESK FUSION
+ROUND PIN GENERATOR 1.6 — AUTODESK FUSION
 =======================================
 
 Cel: dokładnie dwie części do wydruku. W części A kołki są częścią
@@ -17,6 +17,28 @@ INSTALACJA (Windows)
 5. Otwórz Fusion, naciśnij Shift+S, znajdź RoundPinGenerator i
    włącz przełącznik Uruchom. Opcjonalnie Uruchom przy starcie.
 6. W menu Bryła → Utwórz pojawi się Round Pin Generator.
+
+NOWOŚĆ W WERSJI 1.6 — PRZESUWANIE I KOLEJNE KOŁKI
+==================================================
+Zmiana położenia lub geometrii bryły nie blokuje generowania
+kolejnych kołków. Ta sama bryła może mieć kołki i gniazda.
+Przy zmianie spróbujemy odnaleźć wcześniejsze kołki na podstawie
+ich rzeczywistych powierzchni stożkowych i cylindrycznych.
+Zachowane wzmocnienia są przeliczane do aktualnego położenia.
+Działa także z zapisanymi danymi z wersji 1.2–1.5.
+Jeżeli nie da się jednoznacznie odnaleźć kołka (np. usunięcie,
+zmiana kształtu albo niejednoznaczne różne wypełnienia),
+jego dane pozostają zapisane, ale nie zostanie wygenerowany
+modyfikator na podstawie zgadywanego położenia.
+W oknie eksportu dostępna jest opcja „Pomiń nierozpoznane
+wzmocnienia”, domyślnie wyłączona. Włączenie jej oznacza,
+że pominięte kołki mogą mieć zwykłe wypełnienie.
+Sprawdź położenie modyfikatorów i podgląd warstw w Bambu Studio.
+Metoda rozpoznawania geometrii nie jest w pełni asocjatywna:
+symetryczne operacje lub skomplikowane zmiany mogą być
+niejednoznaczne; test rzeczywistego Fusion i Bambu wymagany.
+Przeprowadzono niezależne testy translacji, obrotu, starych
+atrybutów, kołków gładkich i zatrzaskowych oraz niejednoznaczności.
 
 NOWOŚĆ W WERSJI 1.5 — MAŁE KOŁKI
 ================================
@@ -97,10 +119,9 @@ lub slicerach bez obsługi modyfikatorów Bambu, bo mogą potraktować
 modyfikatory jak dodatkową geometrię. Zwykły STL, przez standardowy
 eksport Fusion, nie ma modyfikatorów ani ustawień wypełnienia.
 
-Eksportuj przed przesunięciem lub edycją samej bryły. Współrzędne
-wzmocnień nie są asocjatywne; kontrola wymiarów i objętości wykrywa
-typowe zmiany, ale nie każdą możliwą edycję. Przesuwaj całe części
-dopiero w Bambu Studio. Eksport układa części obok siebie, nie
+Od wersji 1.6 generator próbuje odnaleźć kołki po przesunięciu
+lub edycji bryły. Zawsze sprawdź pozycję modyfikatorów.
+Eksport układa części obok siebie, nie
 optymalizuje ułożenia na stole. Jeżeli wypełnienie nie pojawi
 się lub modyfikatory staną się normalnymi częściami, nie drukuj
 przed poprawieniem importu. Wersja eksperymentalna: testy ZIP/XML
