@@ -1,4 +1,4 @@
-# Round Pin Generator 1.4 — original Autodesk Fusion add-in.
+# Round Pin Generator 1.5 — original Autodesk Fusion add-in.
 # Fusion API uses centimetres internally. All displayed dimensions are mm.
 import adsk.core as c
 import adsk.fusion as f
@@ -90,9 +90,22 @@ def suggested_geometry(diam, gap):
     require(math.isfinite(gap), tr(4))
     # Round to 0.01 mm, including minimum manufacturable features for small pins.
     rnd = lambda v: round(v, 3)
-    rise = rnd(max(0.030, diam / 12))
+    # Small printed pins need more solid root and less snap interference.
+    # Blend back to the original geometry by diameter 6 mm.
+    # This is an experimental FDM profile, not a material strength guarantee.
+    if diam < 0.60:
+        if diam <= 0.30:
+            head = 0.020 + (diam - 0.20) * 0.02
+        else:
+            head = 0.022 + (diam - 0.30) * (0.050 - 0.022) / 0.30
+        blend = max(0.0, (diam - 0.30) / 0.30)
+        depth_ratio = (2.8 / 3) + blend * (7 / 6 - 2.8 / 3)
+    else:
+        head = diam / 12
+        depth_ratio = 7 / 6
+    rise = rnd(head)
     nose = rnd(max(0.080, diam * 2.5 / 6))
-    depth = rnd(max(nose + 0.130, diam * 7 / 6))
+    depth = rnd(max(nose + 0.130, diam * depth_ratio))
     slot = rnd(max(0.080, diam * 1.2 / 6, 2 * (rise - gap) + 0.012))
     length = rnd(max(0.400, diam * 10 / 6, depth + slot/2 + 0.110))
     return dict(length=length, rise=rise, nose=nose, depth=depth, slot=slot)
@@ -168,7 +181,7 @@ def settings(i):
     require(-0.02<=gap<=0.10,tr(8))
     if snap:
         require(gap>=0.0 and rise>gap,tr(9))
-        require(0.03<=rise<=r*0.45,tr(10))
+        require(0.02<=rise<=r*0.45,tr(10))
         require(0.08<=nose<L*0.65,tr(11))
         require(depth>nose+0.12 and depth+slot/2<L-0.10,tr(12))
         require(2*(rise-gap)+0.01<=slot<r*1.3,tr(13))

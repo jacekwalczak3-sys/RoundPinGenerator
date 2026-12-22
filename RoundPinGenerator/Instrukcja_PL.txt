@@ -1,4 +1,4 @@
-ROUND PIN GENERATOR 1.4 — AUTODESK FUSION
+ROUND PIN GENERATOR 1.5 — AUTODESK FUSION
 =======================================
 
 Cel: dokładnie dwie części do wydruku. W części A kołki są częścią
@@ -17,6 +17,22 @@ INSTALACJA (Windows)
 5. Otwórz Fusion, naciśnij Shift+S, znajdź RoundPinGenerator i
    włącz przełącznik Uruchom. Opcjonalnie Uruchom przy starcie.
 6. W menu Bryła → Utwórz pojawi się Round Pin Generator.
+
+NOWOŚĆ W WERSJI 1.5 — MAŁE KOŁKI
+================================
+Dla średnic poniżej 6 mm zmieniono automatyczne proporcje:
+krótsze rozcięcie zostawia więcej pełnego materiału u nasady,
+a mniejszy występ zatrzasku ogranicza wymagane ugięcie.
+Przykład Ø3 mm: długość 5 mm, rozcięcie 2,8 mm, szerokość
+0,8 mm, zaokrąglony koniec rozcięcia daje 1,8 mm pełnej nasady,
+występ 0,22 mm (poprzednio 0,30 mm). Luz promieniowy nadal
+0,15 mm, fazka 0,25 mm, wypełnienie 100%.
+Średnice od 6 mm zachowują poprzednie automatyczne proporcje.
+Ręcznie można ustawić występ od 0,20 mm; musi przekraczać luz.
+Zmiana jest eksperymentalna: krótsze ramiona są sztywniejsze,
+a mniejszy występ może osłabić zatrzymanie. Próbny wydruk
+na docelowym materiale i kontrola pasowania są konieczne.
+W istniejącym modelu cofnij generowanie i wykonaj je ponownie.
 
 NOWOŚĆ W WERSJI 1.4 — AUTOMATYCZNY JĘZYK
 ======================================
