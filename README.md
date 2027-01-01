@@ -1,10 +1,14 @@
 # Round Pin Generator PRO for Autodesk Fusion
 
-**3.2.0 · MIT** &nbsp; [Download ZIP / Pobierz ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_PRO_3.2.0.zip) · [Source](RoundPinGenerator_PRO) · [Instrukcja po polsku](RoundPinGenerator_PRO/Instrukcja_PL.txt)
+**3.2.0 · MIT** &nbsp; [Download Windows installer / Instalator Windows (.exe)](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_PRO_3.2.0_Setup.exe) · [Download ZIP / Pobierz ZIP](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_PRO_3.2.0.zip) · [Source](RoundPinGenerator_PRO) · [Instrukcja po polsku](RoundPinGenerator_PRO/Instrukcja_PL.txt)
 
 Create smooth pins, single or double snap fits, or matching holes for a separate steel dowel. Pick two solid bodies in one component and sketch points or joint origins on their interface. Check the cross-section before confirming. With design history enabled, **Edit PRO pins** changes the type while keeping the pin axes in place.
 
 ## Install or update
+
+**Windows (recommended):** Download the `.exe` installer, close Fusion and run the installer. It installs the add-in for the current Windows user, backs up an existing PRO installation outside the add-ins folder and registers an uninstaller in Windows Settings → Apps. No administrator rights or internet connection are required. The installer is 64-bit and unsigned, so Windows may show a SmartScreen warning. [Installer source and verification details](installer/README.md).
+
+**Manual ZIP installation (Windows/macOS):**
 
 1. Download the ZIP above. If PRO is running, stop it in **Scripts and Add-Ins** and back up your previous PRO folder outside the add-ins directory.
 2. Extract the single `RoundPinGenerator_PRO` folder. On Windows, place it under `%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns`. The manifest must be directly inside the PRO folder.
@@ -14,7 +18,9 @@ The add-in reads the Fusion UI language at startup. Supported languages are Engl
 
 ## Wersja polska
 
-Pobierz ZIP i wypakuj folder `RoundPinGenerator_PRO` do katalogu dodatków. Przy aktualizacji najpierw zatrzymaj PRO i zachowaj kopię starej wersji poza katalogiem dodatków. W Fusion uruchom PRO przez **Shift+S** i wybierz **Bryła → Utwórz → Round Pin Generator PRO 3.2.0**. Dodatek pobiera język z ustawień Fusion przy każdym uruchomieniu.
+**Instalacja automatyczna (Windows 64-bit):** [Pobierz instalator EXE](https://github.com/jacekwalczak3-sys/RoundPinGenerator/raw/refs/heads/main/RoundPinGenerator_PRO_3.2.0_Setup.exe), zamknij Fusion i uruchom instalator. Wtyczka trafi do katalogu dodatków, a poprzednia wersja PRO do `%APPDATA%\\RoundPinGenerator_PRO_Backups`. Odinstalowanie z poziomu ustawień aplikacji Windows. Instalator jest niepodpisany cyfrowo; Windows może wyświetlić ostrzeżenie SmartScreen. Przy pierwszym uruchomieniu dodatku w Fusion użyj Shift+S i zaznacz opcję uruchamiania przy starcie.
+
+**Instalacja ręczna:** Pobierz ZIP i wypakuj folder `RoundPinGenerator_PRO` do katalogu dodatków. Przy aktualizacji najpierw zatrzymaj PRO i zachowaj kopię starej wersji poza katalogiem dodatków. W Fusion uruchom PRO przez **Shift+S** i wybierz **Bryła → Utwórz → Round Pin Generator PRO 3.2.0**. Dodatek pobiera język z ustawień Fusion przy każdym uruchomieniu.
 
 Wybierz dwie bryły i punkty na ich styku. W jednym oknie masz kołek gładki, zatrzask pojedynczy, podwójny i otwory pod kołek stalowy. Kliknij prawym przyciskiem wpis w historii i wybierz **Edytuj kołki PRO**, aby zmienić typ lub wymiary bez przesuwania osi.
 
