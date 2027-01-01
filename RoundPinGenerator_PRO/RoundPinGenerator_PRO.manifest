@@ -1,0 +1,24 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "addin",
+  "id": "ef031794-31f4-4c3b-989d-3d0c74ca1902",
+  "author": "Round Pin Generator",
+  "description": {
+    "": "Round Pin Generator PRO 3.2.0 · Steel dowel holes, smooth pins, single and double snap pins. Bambu 3MF.",
+    "pl-PL": "Okrągłe kołki i gniazda na wcisk lub klik. · Otwory pod kołki centrujące PRO · Bambu 3MF",
+    "en-US": "Round pins and sockets for press fit or snap fit. · PRO locating pin holes · Bambu 3MF",
+    "de-DE": "Rundstifte und Aufnahmen für Press- oder Rastsitz. · PRO-Bohrungen für Passstifte · Bambu 3MF",
+    "fr-FR": "Pions ronds et logements pour serrage ou encliquetage. · Perçages pour pions de centrage PRO · Bambu 3MF",
+    "es-ES": "Pasadores redondos y alojamientos para ajuste o enclavamiento. · Orificios para pasadores de centrado PRO · Bambu 3MF",
+    "it-IT": "Perni tondi e sedi per interferenza o scatto. · Fori per spine di centraggio PRO · Bambu 3MF",
+    "pt-BR": "Pinos redondos e furos para encaixe ou centragem. · Furos para pinos de guia PRO · Bambu 3MF",
+    "tr-TR": "Sıkı veya tırnaklı geçme için pim ve yuvalar. · PRO merkezleme pimi delikleri · Bambu 3MF",
+    "zh-CN": "用于压入或卡接的圆销及配套销孔。 · PRO 定位销孔 · Bambu 3MF",
+    "ja-JP": "圧入またはスナップ用の丸ピンと穴。 · PRO 位置決めピン穴 · Bambu 3MF",
+    "ko-KR": "압입 또는 스냅핏용 원형 핀과 구멍입니다. · PRO 위치 결정 핀 구멍 · Bambu 3MF"
+  },
+  "version": "3.2.0",
+  "runOnStartup": false,
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

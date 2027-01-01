@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Round Pin Generator PRO</title>
+<style>
+*{box-sizing:border-box}body:not(.ready) nav,body:not(.ready) main{visibility:hidden}body{margin:0;background:#edf3f7;color:#17364a;font:13px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px}
+header{background:#18384e;color:white;font-size:12px;letter-spacing:.3px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #c9d8e2;border-radius:5px;padding:4px;cursor:pointer}
+button{font-weight:600;min-width:0;overflow-wrap:anywhere}
+button:hover{background:#f0fbff}
+button[aria-pressed=true]{background:#e2f6fc;border:1px solid #007898;box-shadow:inset 0 0 0 1px #007898;color:#005972}
+button:focus-visible,select:focus-visible{outline:2px solid #cc7407}
+button svg{display:block;width:85px;max-width:100%;height:34px;margin:0 auto 2px;fill:#c5eafb;stroke:#086e96;stroke-width:1.55;stroke-linejoin:round}
+main{background:white;margin:0 6px;border-radius:6px;border:1px solid #d5e0e9}
+.bar{padding:4px 8px;flex-wrap:wrap;font-size:12px}
+select{max-width:48%}
+#view{display:block;width:100%;height:clamp(87px,calc(100vh - 222px),239px)}
+#read{display:flex;gap:3px 14px;flex-wrap:wrap;justify-content:center;padding:5px 8px;font-size:12px}
+#note{padding:4px 9px;font-size:12px;text-align:center;color:#274e69}
+#note.warn{color:#953600;font-weight:600}
+@media(max-width:380px){button{font-size:11px}nav{gap:3px;padding:4px}.bar{font-size:11px}}
+@media(max-height:365px){header{display:none}button svg{height:24px}#view{height:clamp(75px,calc(100vh - 167px),193px)}#read,#note{font-size:11px;padding:2px 6px}}
+@media(max-height:245px){
+  nav{padding:3px 4px;gap:4px}button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;padding:3px}
+  button svg{height:20px;width:32px;margin:0}.bar{padding:1px 5px}select{font-size:11px;padding:1px}
+  #view{height:clamp(65px,calc(100vh - 106px),138px)}#read{gap:1px 9px}#note{padding:1px 4px}
+}
+@media(max-height:245px) and (max-width:455px){button svg{width:24px}button{font-size:11px}#view{height:calc(100vh - 117px)}}
+</style></head>
+<body>
+<header><strong>ROUND PIN GENERATOR</strong><span>PRO 3.2.0 · mm</span></header>
+<nav>
+<button type="button" aria-pressed="false"><svg viewBox="0 0 92 38"><path d="M5 3H15V8H78L86 13V25L78 30H15V35H5Z"/></svg><span>Gładki</span></button>
+<button type="button" aria-pressed="true"><svg viewBox="0 0 92 38"><path d="M5 3H15V8H66V3H73L86 11V16H57a3 3 0 0 0 0 6H86V27L73 35H66V30H15V35H5Z"/></svg><span>Pojedynczy</span></button>
+<button type="button" aria-pressed="false"><svg viewBox="0 0 92 38"><path fill-rule="evenodd" d="M5 3H14V9H34V4H40L49 9H69V4H75L87 11V16H64a3 3 0 0 0 0 6H87V27L75 34H69V29H49L40 34H34V29H14V35H5Z M29 16H49a3 3 0 0 1 0 6H29a3 3 0 0 1 0-6Z"/></svg><span>Podwójny</span></button>
+<button type="button" aria-pressed="false"><svg viewBox="0 0 92 38"><path d="M3 3H38V8H9V30H38V35H3Z"/><path fill="#ffe1b8" stroke="#a76420" d="M89 3H54V8H82V30H54V35H89Z"/><path fill="#b5c3d1" stroke="#344b60" d="M14 11H74L78 15V23L74 27H14L11 24V14Z"/></svg><span>Stalowy</span></button>
+</nav>
+<main><div class="bar"><strong id="title">Przekrój</strong><span id="measure"></span><select id="points" aria-label="Punkt" hidden></select></div>
+<svg id="view" role="img" aria-label="Przekrój kołka"></svg><div id="read"></div></main>
+<div id="note" role="status">Fusion · …</div>
+<script>
+const byId=id=>document.getElementById(id), buttons=Array.from(document.querySelectorAll('button')),points=byId('points');
+let current=null, last='', connected=false;
+function send(action,args){
+  if(window.adsk&&typeof window.adsk.fusionSendData==='function'){
+    Promise.resolve(window.adsk.fusionSendData(action,JSON.stringify(args))).catch(()=>{connected=false});
+  }
+}
+function ready(){ if(!connected)send('ready',{}) }
+window.addEventListener('load',ready);
+setInterval(ready,1250);
+buttons.forEach((b,index)=>{b.onclick=()=>send('mode',{mode:index})});
+points.onchange=draw;
+function draw(){
+  const v=current;
+  if(!v)return;
+  const svg=byId('view'),note=byId('note');
+  const F=(n,k=2)=>n.toFixed(k).replace('.',v.decimal||'.');
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v.mode)));
+  document.documentElement.lang=v.lang;
+  document.body.classList.add('ready');
+  const lab=v.labels;
+  buttons.forEach((b,i)=>b.querySelector('span').textContent=lab[i===3?10:i]);
+  byId('title').textContent=lab[3];
+  svg.setAttribute('aria-label',lab[3]);points.setAttribute('aria-label',lab[4]);
+  if(v.error){
+    svg.innerHTML='';byId('read').textContent='';byId('measure').textContent='';
+    points.hidden=true;note.className='warn';note.textContent=v.error;return;
+  }
+  const key=v.lang+JSON.stringify(v.points);
+  if(last!==key){
+    points.innerHTML='';
+    let j=0;
+    v.points.forEach((pair,n)=>{
+      const el=document.createElement('option');el.value=n;el.textContent=lab[4]+' '+(n+1);
+      points.appendChild(el);
+      if(pair[1]<v.points[j][1])j=n;
+    });
+    if(v.points.length)points.value=j;
+    last=key;
+  }
+  points.hidden=!v.points.length;
+  const pair=v.points[Number(points.value)],floor=pair?pair[1]-v.B:null;
+  byId('measure').textContent=pair?'T1 '+F(pair[0])+'  ·  T2 '+F(pair[1]):'';
+  const thin=pair&&floor+1e-5<v.floor;
+  const W=svg.clientWidth||480,H=svg.clientHeight||156;
+  if(v.mode===3){
+    const s=v.steel,slot=Number(points.value)===1?s.travel:0;
+    const a=pair?Math.min(pair[0],s.seat+s.floor+1):s.seat+s.floor;
+    const b=pair?Math.min(pair[1],s.depth_b+s.floor+1):s.depth_b+s.floor;
+    const rb=s.rb+slot/2,ht=Math.max(s.ra+s.entry,rb+(slot?0:s.entry))+Math.max(.5,s.side);
+    const scale=Math.min((W-14)/(a+b),(H-10)/(2*ht));
+    const x=t=>(W+scale*(a-b))/2+t*scale,y=t=>H/2-t*scale;
+    function shape(top,fill,stroke){
+      const path=top.concat(top.slice().reverse().map(([u,w])=>[u,-w]));
+      return '<path d="M'+path.map(([u,w])=>x(u)+' '+y(w)).join('L')+'Z" fill="'+fill+'" stroke="'+stroke+'" stroke-linejoin="round" stroke-width="1.25"/>';
+    }
+    const bevel=slot?0:s.entry,rad=s.d/2,end=s.length-s.seat;
+    const c=Math.min(.18,rad/4);
+    let art=shape([[-a,ht],[0,ht],[0,s.ra+s.entry],[-s.entry,s.ra],[-s.seat,s.ra]],'#c7eaf9','#086e96');
+    art+=shape([[b,ht],[0,ht],[0,rb+bevel],[bevel,rb],[s.depth_b,rb]],'#ffebcc','#aa621b');
+    art+=shape([[-s.seat,rad-c],[-s.seat+c,rad],[end-c,rad],[end,rad-c]],'#bac9d6','#344b60');
+    art+='<path d="M3 '+H/2+'H'+(W-3)+'" stroke="#597386" stroke-dasharray="9 3 2 3"/>';
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.innerHTML=art;
+    const sizeB=slot?F(s.rb*2)+' × '+F(2*rb):'Ø'+F(s.rb*2);
+    byId('read').textContent='A  Ø'+F(s.ra*2)+' × '+F(s.seat)+' mm   ·   B  '+sizeB+' × '+F(s.depth_b)+' mm';
+    note.className=v.warning?'warn':'';
+    note.textContent=v.warning||v.standard+'   ·   Ø'+F(s.d)+' × '+F(s.length)+' mm'+(v.tol?'   ·   Ø'+F(v.tol[0],3)+'–'+F(v.tol[1],3)+' mm':'');
+    return;
+  }
+  const ht=Math.max(...v.bore.map(q=>q[1]))*1.28;
+  const left=pair?Math.min(pair[0],v.L*.26):v.L*.15;
+  const right=pair?Math.min(pair[1],v.B+v.L*.3):v.B+v.L*.11;
+  const scale=Math.min((W-14)/(left+Math.max(v.B,right)),(H-12)/(2*ht));
+  const X=u=>(W+scale*(left-Math.max(v.B,right)))/2+scale*u,Y=u=>H/2-scale*u;
+  const mirror=arr=>arr.slice().reverse().map(([a,b])=>[a,-b]);
+  const poly=arr=>'M'+arr.map(([a,b])=>X(a)+' '+Y(b)).join('L')+'Z';
+  let out='<defs><pattern id="wall" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff2dc"/><path stroke="#e9c089" stroke-width=".8" d="M-1 1L1 -1M0 7L7 0M6 8L8 6"/></pattern></defs>';
+  function path(d,fill,stroke,more=''){out+='<path d="'+d+'" stroke-linejoin="round" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.25" '+more+'/>'}
+  const wall=[[right,ht],[0,ht],...v.bore];
+  path(poly([...wall,...mirror(wall)]),'url(#wall)',thin?'#c32916':'#ab6521');
+  const top=[[-left,ht],[0,ht],...v.pin];
+  let p=poly([...top,...mirror(top)]);
+  const rad=v.slot*scale/2;
+  for(const [a,b] of v.slits){
+    const end=b===null?v.L:b;
+    p+=' M'+X(a)+' '+Y(v.slot/2)+'H'+X(end)+(b===null?'V'+Y(-v.slot/2):'A'+rad+' '+rad+' 0 0 1 '+X(end)+' '+Y(-v.slot/2))+'H'+X(a)+'A'+rad+' '+rad+' 0 0 1 '+X(a)+' '+Y(v.slot/2)+'Z';
+  }
+  path(p,'#c7eaf9','#086e96','fill-rule="evenodd"');
+  if(v.mode){
+    const a=Y(v.slot/2)+.7,b=Y(-v.slot/2)-.7;
+    path('M'+X(v.L)+' '+a+'V'+b,'none','white');
+  }
+  if(v.mode===2){
+    const a=X(v.slits[0][1])+rad,b=X(v.slits[1][0])-rad;
+    path('M'+a+' '+Y(v.slot/2)+'H'+b+'V'+Y(-v.slot/2)+'H'+a+'Z','#82d8bf','#158669');
+  }
+  path('M3 '+H/2+'H'+(W-3),'none','#7291a5','stroke-dasharray="9 3 2 3"');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML=out;
+  const items=[lab[5]+' '+F(v.L),lab[6]+' '+F(v.B),'Ø'+F(v.neck)+(v.mode?' / Ø'+F(v.wide):'')];
+  if(v.mode)items.push(lab[9]+' '+F(v.base,3));
+  if(v.mode===2)items.push(lab[8]+' '+F(v.bridge));
+  byId('read').replaceChildren(...items.map(s=>{const e=document.createElement('span');e.textContent=s;return e}));
+  note.className=thin?'warn':'';
+  note.textContent=(pair?lab[7]+' '+F(floor)+' mm'+(thin?' < '+F(v.floor)+' mm':'')+'  ·  ':'')+'T2 '+lab[11]+' '+F(v.B+v.floor)+' mm';
+  if(v.warning){note.className='warn';note.textContent=v.warning}
+}
+window.fusionJavaScriptHandler={handle(action,data){
+  if(action==='profile'){
+    current=JSON.parse(data);draw();connected=true;
+  }
+  return 'OK';
+}};
+window.addEventListener('resize',draw);
+</script></body></html>

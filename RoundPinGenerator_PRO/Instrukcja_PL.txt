@@ -1,0 +1,145 @@
+ROUND PIN GENERATOR PRO 3.2.0  |  Autodesk Fusion
+
+Uruchomienie
+Jeśli folder RoundPinGenerator_PRO jest już w katalogu API/AddIns, nie wgrywaj go ponownie.
+W Fusion naciśnij Shift+S, wybierz Dodatki i uruchom RoundPinGenerator_PRO.
+Jeżeli nie widzisz pozycji, wskaż folder dodatku przyciskiem dodawania lokalnego dodatku.
+Przy ręcznej instalacji wypakuj folder RoundPinGenerator_PRO z ZIP do
+%APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns
+Zachowaj nazwę folderu i tylko jeden poziom katalogu. Dodatek ma osobne identyfikatory.
+Stara wersja 1.8 i Połączenia Śrubowe mogą pozostać w swoich folderach.
+Przy aktualizacji PRO zatrzymaj dodatek, zachowaj kopię folderu poza AddIns,
+zastąp pliki w RoundPinGenerator_PRO i ponownie uruchom dodatek.
+
+Język
+Przy każdym uruchomieniu dodatek odczytuje język interfejsu Fusion. Po zmianie
+języka w preferencjach uruchom Fusion ponownie. Nie musisz wybierać języka dodatku.
+Obsługiwane są polski, angielski, niemiecki, francuski, hiszpański, włoski,
+portugalski brazylijski, turecki, japoński, koreański i chiński uproszczony.
+Jeżeli ustawienie jest niedostępne lub nierozpoznane, dodatek używa angielskiego.
+Istniejące nazwy w historii pozostają bez zmian do kolejnej edycji wpisu.
+
+Otwory pod osobne kołki centrujące
+1. W menu Bryła → Utwórz wybierz Round Pin Generator PRO 3.2.0 i kafelek „Stalowy”.
+   Bez widocznego przekroju użyj listy rodzaju kołka w zakładce Wymiary.
+   Wybierz podstawę A, pokrywę B oraz punkty szkicu na ich płaskim styku.
+   Obie pełne bryły muszą być w tym samym komponencie. Oś otworów jest prostopadła
+   do szkicu. Polecenie wycina otwory w obu częściach. Włóż do nich kupiony
+   gładki kołek walcowy. Do zamknięcia obudowy użyj osobnych śrub lub zatrzasków.
+2. Na karcie Połączenie wybierz średnicę, następnie długość. Lista obejmuje
+   137 rozmiarów z katalogu Elesa+Ganter DIN 6325 od Ø2 do Ø20 mm.
+   https://www.elesa-ganter.ro/siteassets/PDF/EN/DIN%206325.pdf
+   Dodatkowa pozycja „Ø1,75 mm · jak filament” służy do wykonania otworów
+   pod stalowy pręt cięty na długość. Do wyboru jest 12 długości od 4 do 30 mm
+   oraz długość własna. Ten wymiar nie ma przypisanej klasy DIN. Zmierz pręt.
+   Przy długości 8 mm i domyślnych korektach powstają otwory A Ø1,80 × 4 mm
+   i B Ø1,95 × 4,40 mm. Przed drukiem części sprawdź pasowanie na próbce.
+   Po zmianie średnicy program wybiera najbliższą dostępną długość.
+   Opcja „Własny wymiar” prowadzi do zakładki Wymiary. Wybór z listy ustawia
+   osadzenie w A na połowę długości. Możesz je zmienić. B otrzymuje pozostałą
+   długość i zapas głębokości, aby pokrywa nie opierała się na końcu kołka.
+3. Dla Ø3 × 8 mm przykładowe ustawienia do próby w FDM to otwór A Ø3,05 × 4 mm
+   i B Ø3,20 × 4,40 mm. Po zostawieniu dna 1 mm materiał na osi musi mieć
+   co najmniej 5,00 i 5,40 mm. Faza wejściowa 0,25 mm, ścianka min. 1 mm.
+   Na cienkich ściankach najpierw dodaj lokalne pogrubienia pod otwory.
+   Korekty dotyczą średnicy. Dla otworu 3,10 mm i kołka 3 mm podaj +0,10 mm.
+   W zakładce Wymiary wskaż normę i tolerancję. Pod przekrojem widzisz granice
+   średnicy stalowego kołka dla wymiarów 1–30 mm. Lista rozmiarów jest wspólna
+   dla norm. Dostępność wymiaru i dokładność wykonania sprawdź u dostawcy.
+   Zmiana normy nie zmienia korekt otworów. Dla kołka Ø3 m6 dopuszczalne
+   jest 3,002–3,008 mm, dla 3 h8 jest to 2,986–3,000 mm.
+   Korekty otworów są próbne. Zmierz kołek i sprawdź wydruk przy tych samych ustawieniach.
+   Sprawdzian 3MF ma otwory przelotowe, aby kołek dało się wypchnąć.
+4. Przy dwóch punktach można wpisać wydłużenie B2, np. 0,60 mm. Drugi otwór
+   pokrywy stanie się fasolką 3,20 × 3,80 mm bez fazy. Wydłużenie rozkłada się
+   wzdłuż linii punktów po 0,30 mm w obie strony. Przy 0 mm wszystkie otwory
+   są okrągłe. Używaj fasolki tylko do kompensowania rozstawu, nie do mocowania.
+5. Sprawdź podsumowanie i wybierz „OK”, aby wyciąć otwory. Przy włączonej historii
+   użyj „Edytuj kołki PRO”, aby zmienić wymiary obu stron. Położenie osi zostaje.
+   Do kołków sprężystych, rowkowanych lub z zadziorami stosuj dane ich producenta.
+
+Pierwsza próba kołków drukowanych razem z bryłą
+1. W menu Bryła → Utwórz wybierz Round Pin Generator PRO 3.2.0.
+2. Wskaż dwie różne pełne bryły w tym samym lokalnym komponencie. Ich płaskie powierzchnie
+   powinny stykać się w miejscu każdego kołka. Pierwsza bryła otrzyma kołki, druga gniazda.
+3. Wskaż od 1 do 50 punktów szkicu na płaszczyźnie styku lub początków połączeń (Joint Origin).
+   Normalna do szkicu lub oś Z początku musi być prostopadła do płaszczyzny styku.
+   Dodatek dobiera zwrot od pierwszej bryły do drugiej. Obrót rowka ustawiasz w stopniach.
+   Jeśli punkt leży na płaskiej ścianie jednej bryły i wewnątrz drugiej, przeczytaj
+   komunikat nad zakładkami. Sprawdź nazwę bryły i dopiero wtedy zaznacz opcję
+   „Odejmij część wspólną”, jeśli chcesz ją przyciąć. Po kliknięciu OK z wymienionej
+   bryły zostanie usunięta CAŁA objętość wspólna przed wykonaniem kołków.
+   Liczba w komunikacie oznacza największe nakładanie wzdłuż wskazanych osi.
+   Przekrój pokazuje wymiary po planowanym przycięciu. Anuluj pozostawia model bez zmian.
+4. Wybierz kafelek. W zakładce Wymiary znajdziesz również listę typów i obrót rowka.
+   Domyślny jest pojedynczy zatrzask Ø3. Wszystkie trzy typy drukowane mają
+   23 średnice od Ø2 do Ø20 mm. Wybór średnicy na karcie Połączenie włącza
+   automatyczne proporcje. Pole „Długość wystająca” pokazuje długość Auto
+   oraz propozycje zgodne z domyślną geometrią danego typu. Wybranie konkretnej
+   długości przełącza proporcje na ręczne. Wybierz Auto, aby je przeliczyć.
+   Własne wymiary wpiszesz na karcie Wymiary. Te propozycje dotyczą druku 3D.
+   W oknie jest przekrój, a nie tymczasowa modyfikacja modelu 3D. Na liście punktów
+   możesz przełączyć przekrój. Dla czytelności widok przycina odległe krawędzie brył.
+   T1 i T2 to zmierzone grubości wzdłuż osi. Bez wyboru widzisz schemat.
+5. Ustaw geometrię w zakładce Wymiary. Aby odblokować pola, wyłącz Auto proporcje.
+   Niektóre kształty nie mają wszystkich parametrów. Przy zmianie rodzaju w trybie ręcznym
+   wartości zostają zachowane. Włącz Auto, by wyliczyć nowy komplet.
+6. W zakładce Gniazdo i luzy ustaw minimalne dno, zapas promieniowy ścianki i luzy.
+   Zapas głębokości to przestrzeń za kołkiem. Minimalne dno to pełny materiał za gniazdem.
+   Przy braku miejsca wybierz pojedynczy zatrzask lub zmień projekt. Nie ma automatycznego
+   przebijania dna. Gładki kołek pozwala na ręczny ujemny luz dla wcisku.
+7. OK wykonuje kontrolę objętości i próbne operacje na kopiach, potem dodaje kołki i gniazda.
+   Osadzenie podstawy kołka w pierwszej bryle wymaga 0,35 mm materiału na całym przekroju.
+   Przy włączonej historii każde wywołanie tworzy jeden wpis Round Pin PRO.
+
+Edycja kołków w historii
+1. Uruchom dodatek PRO. Jeśli widzisz polecenia elementu bazowego i osobne bryły
+   Kołek i Gniazdo, zakończ edycję elementu bazowego bez zmieniania tych narzędzi.
+   Przesuń znacznik osi czasu na sam koniec.
+2. Kliknij prawym przyciskiem wpis Round Pin PRO w historii i wybierz „Edytuj kołki PRO”.
+   Dla kołków z PRO 2.0.0 i 2.0.1 kliknij ikonę całej zwiniętej grupy na osi czasu.
+   Zwykłe „Edytuj” w takiej grupie otwiera edycję elementu bazowego w Fusion.
+   Możesz też zaznaczyć wpis lewym przyciskiem i wybrać Bryła → Utwórz → Edytuj kołki PRO.
+   Po pierwszym zapisaniu edycji grupa zostanie zastąpiona pojedynczym wpisem.
+   Kolejne edycje można otwierać dwuklikiem w ikonę wpisu przy działającym dodatku.
+3. Zmień typ, średnicę lub wymiary, następnie wybierz „Zapisz zmiany”.
+   Stalowy zastępuje drukowany kołek otworem w A i przebudowuje gniazdo w B.
+   Przy powrocie do kołka drukowanego sprawdź jego długość i ustawienia wzmocnienia.
+   W jednym oknie wymiary drukowane i stalowe są niezależne. Zapisywany jest wybrany typ.
+   Zmiana obejmuje kołki i gniazda w tym wpisie. Osie i liczba punktów pozostają stałe.
+   W starszych grupach obrót 0° oznacza dotychczasowe ustawienie rowka. Wartości Auto
+   są odtwarzane przez porównanie wymiarów. Grubości są mierzone przy zapisie.
+   W nowym wpisie podgląd korzysta z ostatnich zapisanych grubości. Zapis ponawia pomiar.
+4. Anuluj zamyka okno bez ingerencji w historię. Jeśli zmiana jest niemożliwa,
+   sprawdź komunikat i późniejsze operacje zależne od powierzchni kołka.
+   Funkcja wymaga historii i zapisu parametrów PRO. Nie obsługuje kołków wersji 1.8.
+
+Geometria próbna Ø3 mm
+Pojedynczy: długość 6,20 mm, gniazdo 6,80 mm, minimalna grubość T2 = 7,80 mm.
+Podwójny: długość 10,91 mm, gniazdo 11,51 mm, minimalna grubość T2 = 12,51 mm.
+Wspólne: prosty bok 0,40 mm, skos osiowo 0,85 mm, szyjka Ø3,10 mm, komora Ø3,94 mm.
+Maksymalny wymiar grzybka w kierunku ściskania 3,84 mm. Boki odciążone także od Ø6.
+Otwarty rowek ma szerokość 0,85 mm i głębokość do środka łuku 1,90 mm.
+Do dna z łukiem jest 2,325 mm. Dwa grzybki są na jednej osi i mają ten sam zwrot.
+Pełny łącznik 1,00 mm mierzony między końcami łuków rozdziela dwa rowki.
+Zamknięty rowek ma środki łuków 3,20 mm w stronę nasady i 0,96 mm w stronę czubka
+od końca skosu pierwszego grzybka. Wewnętrzna faza prowadzi przedni grzybek do drugiej szyjki.
+Są to nastawy do prób. Siła montażu i trwałość wymagają sprawdzenia na wydruku.
+
+Bambu 3MF
+W zakładce Bambu 3MF zaznacz wzmocnienie i ustaw wypełnienie oraz głębokość w podstawie.
+Użyj polecenia PRO · Round Pin — eksport Bambu 3MF i wybierz bryły.
+W Bambu Studio zweryfikuj, czy modyfikator na kołku jest ustawiony jako modyfikator,
+wybierz drukarkę i filament, rozmieść części i sprawdź warstwy. Jeśli program pokazuje
+modyfikator jako zwykłą bryłę, nie drukuj tego układu. Eksport nie zawiera ustawień drukarki.
+Po zmianie modelu sprawdź pozycję wzmocnienia. Niepewne dopasowanie blokuje eksport,
+chyba że świadomie wybierzesz pominięcie nierozpoznanych modyfikatorów.
+
+Weryfikacja wydania
+Sprawdzono algorytm brył w niezależnym jądrze FreeCAD/OpenCascade, obliczenia, odczyt
+wzmocnień, okno na makiecie API, panel w przeglądarce i strukturę ZIP/XML 3MF.
+W Fusion wykonano trzy rodzaje kołków oraz podwójne zatrzaski w trzech punktach
+na kopiach nachodzących brył, w obu kierunkach. W wersji 3.0.0 na dwóch punktach
+przetestowano otwory okrągłe, fasolkę i zmianę między wszystkimi czterema typami
+w historii z zachowaniem osi. Nie sprawdzono cięcia w Bambu Studio
+ani rzeczywistego wydruku PETG.
