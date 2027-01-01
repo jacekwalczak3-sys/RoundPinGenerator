@@ -25,12 +25,6 @@ Wybierz dwie bryły i punkty na ich styku. W jednym oknie masz kołek gładki, z
 - Run `python -B -m unittest discover -s tests -p "test_*.py"` from the repository root. Node.js enables the preview script test. Run `tests/check_locating.py` and `tests/check_solids.py` with FreeCAD's Python for separate solid geometry checks.
 - On Windows, Fusion integration tests exercised the Polish interface, all four modes, geometry changes on the timeline, and hole sizes. Language mapping and preview rendering were also checked programmatically for all 11 locales.
 
-## Example prints / Przykładowe wydruki
-
-- [Four pins / Cztery kołki](Przyklad_RoundPin_100.3mf)
-- [Chamfered sockets / Gniazda z fazą](Przyklad_RoundPin_fazka_100.3mf)
-- [3 mm test model / Model testowy 3 mm](Test_kolki_3mm_v1.5.3mf)
-
 ## License
 
 [MIT](LICENSE). Independent add-in. This project is not affiliated with Autodesk.
